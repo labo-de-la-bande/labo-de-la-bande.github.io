@@ -10,7 +10,9 @@
 /// - une autre cellule a six membres, tirés parmi les six profils (ce qui compte pour l'aînée, le
 ///   boulanger, l'adolescent…), chacun aussi probable : les cellules diffèrent par leur composition ;
 /// - un conseil regroupe `del` unités (le curseur du modèle, 30 par défaut), jusqu'au sommet ;
-/// - la majorité relative décide ; à égalité, l'option en vigueur reste (sinon, le défaut du levier).
+/// - la majorité relative décide ; à égalité, ou si personne ne vote, un tirage au sort parmi les
+///   options en tête (décision de l'auteur, 28 novembre 2026) ; qui n'est pas touché s'abstient
+///   (décision de l'auteur).
 ///
 /// Le levier dit jusqu'où monte la décision : `cellule` (l'assemblée seule), `entre-cellules` (le
 /// premier conseil), `pays` (jusqu'au sommet). Tout dépend de la graine de la partie : une même
@@ -48,17 +50,23 @@ let majorite (votes: string option list) =
     | [ (o, _) ] -> Some o
     | _ -> None
 
-/// L'option en vigueur pour un levier, sinon son défaut, sinon la première.
-let enVigueur p (levier: string) =
-    let l = Options.levierDe[levier]
-    let os = Options.optionsDe[levier]
+/// Les options en tête : une seule si elle a la majorité ; plusieurs à égalité ; toutes les options
+/// du levier si personne ne vote.
+let enTete (levier: string) (votes: string option list) =
+    match votes |> List.choose id |> List.countBy id with
+    | [] -> Options.optionsDe[levier] |> List.map _.id
+    | compte ->
+        let haut = compte |> List.map snd |> List.max
+        compte |> List.filter (fun (_, n) -> n = haut) |> List.map fst |> List.sort
 
-    match os |> List.tryFind (fun o -> Moteur.optionChoisie l o p.etat) with
-    | Some o -> o.id
-    | None -> defaultArg l.defaut (List.head os).id
-
-/// Ce que vote une assemblée, ou un conseil : la majorité, et à égalité l'option en vigueur.
-let trancher p levier votes = majorite votes |> Option.defaultValue (enVigueur p levier)
+/// Ce que vote une assemblée, ou un conseil : la majorité relative ; à égalité, un tirage au sort
+/// parmi les options en tête (décision de l'auteur, 28 novembre 2026 : comme le tirage des délégués).
+let trancher levier votes graine =
+    match enTete levier votes with
+    | [ o ] -> o, graine
+    | ex ->
+        let x, g = tirer graine
+        ex[min (ex.Length - 1) (int (x * float ex.Length))], g
 
 // ---------- Les autres cellules ----------
 
@@ -80,7 +88,7 @@ let tirerCellule p levier (votes: Map<string, string option>) graine =
                 (ps[i] :: acc), g2)
             ([], graine)
 
-    trancher p levier (membres |> List.map (fun m -> votes[m])), g
+    trancher levier (membres |> List.map (fun m -> votes[m])) g
 
 /// Tire `n` mandats d'unités d'un palier, connaissant comment se tire une unité.
 let tirerMandats n (tirerUnite: int64 -> string * int64) graine =
@@ -89,7 +97,7 @@ let tirerMandats n (tirerUnite: int64 -> string * int64) graine =
 /// Un palier au-dessus : une unité est le conseil de `d` unités du palier d'en dessous.
 let uniteDuDessus p levier d (tirerUnite: int64 -> string * int64) graine =
     let mandats, g = tirerMandats d tirerUnite graine
-    trancher p levier (mandats |> List.map Some), g
+    trancher levier (mandats |> List.map Some) g
 
 /// Tire une option selon une distribution (option, part).
 let tirerSelon (q: (string * float) list) graine =
@@ -150,7 +158,7 @@ let voter p (s: Situation) (levier: string) (choixDuJoueur: string) =
     let effets = effetsDesOptions p s levier
     let votes = profils () |> List.map (fun h -> h, voteDe effets h) |> Map.ofList
     let assemblee = Jeu.habitants |> List.map (fun h -> h.id, votes[h.id])
-    let mandatCellule = trancher p levier (Some choixDuJoueur :: (assemblee |> List.map snd))
+    let mandatCellule, graine = trancher levier (Some choixDuJoueur :: (assemblee |> List.map snd)) (graineDuVote p s.id levier)
 
     let d = max 2 (int (Moteur.curseur "del" p.etat))
     let sommet, unitesAuSommet = Moteur.structure p.etat
@@ -169,7 +177,7 @@ let voter p (s: Situation) (levier: string) (choixDuJoueur: string) =
             // au sommet, le conseil réunit les unités qui restent ; plus bas, `d` unités
             let taille = if niveau = sommet + 1 then max 1 (int unitesAuSommet) else d
             let autres, g = tirerMandats (taille - 1) tirerUnite graine
-            let decision = trancher p levier (Some mandat :: (autres |> List.map Some))
+            let decision, g = trancher levier (Some mandat :: (autres |> List.map Some)) g
             let etage = { niveau = niveau; mandat = mandat; autres = autres; decision = decision }
             // une unité du palier suivant : un conseil de `d` unités de celui-ci, tirées selon leur distribution
             let q, g = estimer tirerUnite g
@@ -182,7 +190,7 @@ let voter p (s: Situation) (levier: string) (choixDuJoueur: string) =
           decision = mandatCellule }
 
     let etages, decision =
-        monter 1 mandatCellule (tirerCellule p levier votes) (graineDuVote p s.id levier) [ etageCellule ]
+        monter 1 mandatCellule (tirerCellule p levier votes) graine [ etageCellule ]
 
     { levier = levier
       palier = l.palier

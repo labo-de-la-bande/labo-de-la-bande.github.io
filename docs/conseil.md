@@ -31,7 +31,8 @@ Règles proposées par l'assistant, à contester :
 - **une autre cellule a six membres, tirés parmi les six profils**, chacun aussi probable ;
 - **plus haut**, on n'énumère pas les millions de cellules : à chaque palier, 300 unités tirées donnent
   la distribution de leurs mandats, et le palier du dessus tire dans cette distribution ;
-- **la majorité relative décide ; à égalité, l'option en vigueur reste** (sinon, le défaut du levier) ;
+- **la majorité relative décide ; à égalité, ou si personne ne vote, un tirage au sort** parmi les
+  options en tête (décision de l'auteur, 28 novembre) ;
 - une même partie donne les mêmes votes (la graine de la partie).
 
 ## Ce que montre `labo conseil` (28 novembre 2026)
@@ -46,8 +47,9 @@ Règles proposées par l'assistant, à contester :
   à la nourriture ou aux échanges (l'aînée, le boulanger, l'agriculteur) ne votent que sur les
   questions matérielles. **Ce sont les attachements, proposés par l'assistant et pas encore validés,
   qui décident des votes.**
-- **Quand toute une cellule hésite, l'option en vigueur l'emporte** : le moteur penche vers le statu
-  quo. C'est un choix de règle, à discuter.
+- ~~Quand toute une cellule hésite, l'option en vigueur l'emporte~~ (le statu quo) : remplacé par un
+  tirage au sort (décision de l'auteur). Avec le chemin le plus fidèle, le vote décide maintenant
+  autrement deux fois sur 24 (les engrais, où personne n'est touché, se tirent au sort).
 - **Les cellules se ressemblent** : six profils fixes, des votes sans nuance ; les conseils tendent à
   l'unanimité (« Ouvert » au commerce, par exemple).
 
@@ -57,9 +59,8 @@ Règles proposées par l'assistant, à contester :
   par habitant, avec la coupure entre ceux qui tiennent au matériel et ceux qui tiennent au social ;
   l'indifférence est réelle (on ne vote pas sur ce qui ne nous touche pas). Validés par l'auteur
   (colonne `valide_par`).
-- Ce que fait quelqu'un qui hésite : s'abstenir (aujourd'hui), voter au hasard, ou suivre la voix
-  d'un autre (une piste pour la dynamique de réunion : qui parle le plus).
-- La règle d'égalité (le statu quo, aujourd'hui).
+- **Décisions de l'auteur (28 novembre)** : qui n'est pas touché par une question **s'abstient** ;
+  une égalité se règle **par tirage au sort**, comme le tirage des délégués.
 - Donner aux habitants des autres cellules plus de variété : des poids différents, des profils
   tirés d'après la population (âges, métiers, région), sourcés.
 - Puis : le conseil décide à la place du joueur ; le délégué peut s'écarter du mandat, et la
