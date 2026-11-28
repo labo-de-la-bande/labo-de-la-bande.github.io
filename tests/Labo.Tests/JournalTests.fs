@@ -31,8 +31,6 @@ let actions =
       Repondre("vivre.monnaie", "s3")
       ProposerIdee("vivre.ouverture", "Une coopérative d’import par région | avec des : séparateurs ~")
       Decider("vivre.ouverture", [ { levier = "ouverture"; option = "cible" } ])
-      RevenirSur "vivre.ouverture"
-      Decider("vivre.ouverture", [ { levier = "ouverture"; option = "limite" } ])
       Decider("vivre.energie", [ { levier = "energie"; option = "renouvelables" } ])
       Decider("vivre.engrais", [ { levier = "engrais"; option = "organique" } ]) ]
     @ premiersChoix "vivre" [ "vivre.monnaie"; "vivre.ouverture"; "vivre.energie"; "vivre.engrais" ]
@@ -135,11 +133,6 @@ let testsRessenti =
                   Expect.equal (humeurDans p s c h) attendu $"{s.id} {h}"
                   let d = effetDecision p s c |> List.tryFind (fun (x, _) -> x = h) |> Option.map snd
                   Expect.equal d (Some((if r > 0.0 then 1.0 else -1.0) * Labo.Data.Coefficients.jeuReputationRessenti)) $"{s.id} {h} confiance"
-          }
-          test "revenir sur la dernière décision efface son ressenti" {
-              for (s, c, p) in casDeRessenti () |> List.truncate 3 do
-                  let p2 = match revenirSur p s.id with Ok x -> x | Error e -> failtest $"%A{e}"
-                  Expect.isFalse (p2.ressentis.ContainsKey s.id) s.id
           } ]
 
 let testsSensibilite =
@@ -203,19 +196,6 @@ let testsConfianceRegard =
                                   Expect.floatClose Accuracy.high confiant[h] d $"{s.id} {o.id} {h} gain"
 
               Expect.isTrue (vus > 0) "des effets à comparer"
-          }
-          test "revenir sur une décision défait exactement ce qu'elle avait fait à la confiance, colorée comprise" {
-              let p0 = { (ok (commencer { config with parcours = [ "vivre" ] })) with reputation = Map [ "boulanger", 4.0; "ainee", -4.0 ] }
-              let c = [ { levier = "monnaie"; option = "sans" } ]
-              let p1 = ok (jouer (Action.Decider("vivre.monnaie", c)) p0)
-              let appliques = effetDecision p1 situationDe["vivre.monnaie"] c
-              let attendu = effetRevirement p1 situationDe["vivre.monnaie"] c
-              let p2 = ok (jouer (Action.RevenirSur "vivre.monnaie") p1)
-
-              for (h, d) in attendu do
-                  Expect.floatClose Accuracy.high (p2.reputation[h] - p1.reputation[h]) d h
-
-              Expect.isNonEmpty appliques "la décision avait touché quelqu'un"
           } ]
 
 let testsVieAvance =

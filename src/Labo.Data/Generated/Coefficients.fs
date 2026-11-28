@@ -400,12 +400,6 @@ let mutable jeuEvenementsParRevolution = 1.0
 /// Révolutions qu'il faut à une décision pour produire tout son effet (une part chaque révolution, le reste ensuite) (Jugement, a-classer)
 let mutable jeuInertieRevolutions = 2.0
 
-/// Revenir sur une décision : ce que perdent ceux qui l'approuvaient, en multiple de ce qu'ils avaient gagné (un espoir repris fait plus mal qu'un refus) (Jugement, a-classer)
-let mutable jeuRevirementDeception = 1.5
-
-/// Revenir sur une décision : ce que regagnent ceux qui la redoutaient, en part de ce qu'ils avaient perdu (soulagés, mais méfiants) (Jugement, a-classer)
-let mutable jeuRevirementSoulagement = 0.5
-
 /// Ressenti au-delà duquel un habitant sans avis sur une question réagit quand même à la décision : somme des variations, en points sur 100, des jauges qui comptent pour lui, chacune multipliée par son poids. Mesuré le 22 novembre 2026 sur 20 parties complètes jouées au hasard (2 880 ressentis) : médiane 0,1, 75e centile 6, 90e centile 18 ; 25 ne retient que les décisions qui touchent vraiment (moins d'une sur dix) (Jugement, a-classer)
 let mutable jeuRessentiSeuil = 25.0
 
@@ -582,8 +576,6 @@ let reglages : (string * (unit -> float) * (float -> unit)) list =
       "jeu-reputation-crainte-evitee", (fun () -> jeuReputationCrainteEvitee), (fun v -> jeuReputationCrainteEvitee <- v)
       "jeu-evenements-par-revolution", (fun () -> jeuEvenementsParRevolution), (fun v -> jeuEvenementsParRevolution <- v)
       "jeu-inertie-revolutions", (fun () -> jeuInertieRevolutions), (fun v -> jeuInertieRevolutions <- v)
-      "jeu-revirement-deception", (fun () -> jeuRevirementDeception), (fun v -> jeuRevirementDeception <- v)
-      "jeu-revirement-soulagement", (fun () -> jeuRevirementSoulagement), (fun v -> jeuRevirementSoulagement <- v)
       "jeu-ressenti-seuil", (fun () -> jeuRessentiSeuil), (fun v -> jeuRessentiSeuil <- v)
       "jeu-reputation-ressenti", (fun () -> jeuReputationRessenti), (fun v -> jeuReputationRessenti <- v)
       "jeu-sensibilisation-perte", (fun () -> jeuSensibilisationPerte), (fun v -> jeuSensibilisationPerte <- v)
@@ -1525,20 +1517,6 @@ let tous : Coefficient list =
         lentillePar = "assistant"
         sources = []
         raison = "Révolutions qu'il faut à une décision pour produire tout son effet (une part chaque révolution, le reste ensuite)" }
-      { id = "jeu-revirement-deception"
-        valeur = 1.5
-        statut = Jugement
-        lentille = "a-classer"
-        lentillePar = "assistant"
-        sources = []
-        raison = "Revenir sur une décision : ce que perdent ceux qui l'approuvaient, en multiple de ce qu'ils avaient gagné (un espoir repris fait plus mal qu'un refus)" }
-      { id = "jeu-revirement-soulagement"
-        valeur = 0.5
-        statut = Jugement
-        lentille = "a-classer"
-        lentillePar = "assistant"
-        sources = []
-        raison = "Revenir sur une décision : ce que regagnent ceux qui la redoutaient, en part de ce qu'ils avaient perdu (soulagés, mais méfiants)" }
       { id = "jeu-ressenti-seuil"
         valeur = 25.0
         statut = Jugement

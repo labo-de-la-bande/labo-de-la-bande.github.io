@@ -1170,3 +1170,18 @@ l'est sous cette licence, avec le nom ou le pseudo de la personne qui l'a faite.
   variable par variable), `shift-petrole2021` (la production pays par pays), `earth4all2022` et
   `cdc-spfp2026`. Ils donnent les chiffres année par année et les conditions de chaque scénario,
   et ils permettent de vérifier que la presse n'a rien déformé.
+
+## Le conseil décide à la place du joueur (28 novembre 2026)
+
+- **Décision de l'auteur** : dans la partie, le vote décide. Pour un dilemme à un levier, le choix
+  du joueur devient son vote ; l'assemblée puis les conseils tranchent, et leur décision
+  s'applique. Le modèle (`labo explorer`, `labo sensibilite`) se joue toujours sans vote. Détail et
+  règles : [docs/conseil.md](docs/conseil.md).
+- **Premier effet mesuré** : en suivant Labo partout, l'exil pour le meurtre de sang-froid est
+  battu au conseil des cellules voisines (« accepter le risque ») ; un conseil de Labo ne compte
+  plus comme suivi que s'il a été décidé.
+- **Décision de l'auteur** : on ne revient plus sur une décision, ça casse la temporalité ; en
+  solo, le joueur pourra plus tard sauvegarder. Le revirement est retiré du jeu.
+- **Chantier ouvert, le militantisme** (idée de l'auteur) : pour influer sur les cellules voisines,
+  le joueur milite. Ce qu'il coûte, ce qu'il change et comment il se voit au vote : à concevoir
+  ([docs/conseil.md](docs/conseil.md)).

@@ -31,17 +31,29 @@ let configuration (p: Partie) =
 let commencer (c: Configuration) =
     nouvelleDans c.region c.graine c.hasard c.parcours |> Result.mapError decrire
 
+/// Décide une situation : pour un dilemme à un levier, le choix du joueur est son vote, et le vote
+/// de l'assemblée puis des conseils décide (Conseil.fs) ; il est gardé dans `votes`.
+let deciderEnConseil p s c =
+    match Conseil.voteDeLaDecision p s c with
+    | Some v ->
+        decider p s [ { levier = v.levier; option = v.decision } ]
+        |> Result.map (fun p2 -> { p2 with votes = p2.votes.Add(s, v) })
+    | None -> decider p s c
+
+/// Ce qui a été décidé pour une situation (la dernière décision du journal), qui peut différer du
+/// vote du joueur.
+let decisionDe (p: Partie) situation = dernierChoix p situation
+
 /// Joue une action et l'inscrit au journal.
 let jouer (a: Action) (p: Partie) : Result<Partie, string> =
     let resultat =
         match a with
-        | Decider(s, c) -> decider p s c |> Result.mapError decrire
+        | Decider(s, c) -> deciderEnConseil p s c |> Result.mapError decrire
         | Repondre(s, id) ->
             match Scene.repliqueDe.TryFind id with
             | Some r when r.situation = s -> Ok(repondre p s r)
             | _ -> Error $"réplique inconnue : {id}"
         | ProposerIdee(s, t) -> Ok(proposerIdee p s t)
-        | RevenirSur s -> revenirSur p s |> Result.mapError (fun _ -> $"rien à reprendre dans {s}")
         | FinirRevolution -> finirRevolution p |> Result.mapError decrire
         | Renommer(h, n) -> renommer p h n
 
@@ -60,7 +72,7 @@ let rejouer (c: Configuration) (actions: Action list) =
 
 // ---------- Le code de partie ----------
 // labo1|région|graine|hasard|tranche,tranche|action|action…
-// D:situation:levier=option,levier=option · R:situation:réplique · I:situation:texte · B:situation · F
+// D:situation:levier=option,levier=option · R:situation:réplique · I:situation:texte · F
 // N:habitant:prénom
 
 let encoderAction =
@@ -68,14 +80,14 @@ let encoderAction =
     | Decider(s, c) -> "D:" + s + ":" + String.Join(",", c |> List.map (fun x -> x.levier + "=" + x.option))
     | Repondre(s, r) -> "R:" + s + ":" + r
     | ProposerIdee(s, t) -> "I:" + s + ":" + Uri.EscapeDataString t
-    | RevenirSur s -> "B:" + s
     | FinirRevolution -> "F"
     | Renommer(h, n) -> "N:" + h + ":" + Uri.EscapeDataString n
 
 let decoderAction (texte: string) =
     match texte.Split ':' with
     | [| "F" |] -> Ok FinirRevolution
-    | [| "B"; s |] -> Ok(RevenirSur s)
+    // on ne revient plus sur une décision (décision de l'auteur, 28 novembre 2026)
+    | [| "B"; _ |] -> Error(CodeIllisible "ce code revient sur une décision, ce que le jeu ne permet plus")
     | [| "R"; s; r |] -> Ok(Repondre(s, r))
     | [| "I"; s; t |] -> Ok(ProposerIdee(s, Uri.UnescapeDataString t))
     | [| "N"; h; n |] -> Ok(Renommer(h, Uri.UnescapeDataString n))
@@ -134,6 +146,8 @@ type Moment =
     { revolution: int
       situation: string
       action: Action
+      /// pour une décision : ce qui a été décidé (le vote peut l'emporter sur le choix du joueur)
+      decide: Choix list
       /// son avis avant la décision (pour une décision)
       avis: Labo.Data.Voix option
       /// son humeur après la décision (pour une décision)
@@ -167,6 +181,7 @@ let histoires (p: Partie) : Map<string, Moment list> =
                                         { revolution = q.revolution
                                           situation = situation
                                           action = a
+                                          decide = decisionDe q2 situation |> Option.defaultValue []
                                           avis = avis
                                           humeur = humeur
                                           delta = delta
@@ -174,13 +189,14 @@ let histoires (p: Partie) : Map<string, Moment list> =
 
                                     let nouveau =
                                         match a with
-                                        | Decider(s, c) ->
+                                        | Decider(s, vote) ->
+                                            let c = decisionDe q2 s |> Option.defaultValue vote
+
                                             match avisDe s h.id with
                                             | Some v -> Some(moment s (Some v) (Some(humeurDans q2 situationDe[s] c h.id)))
                                             | None when delta <> 0.0 -> Some(moment s None (Some(humeurDans q2 situationDe[s] c h.id)))
                                             | None -> None
-                                        | Repondre(s, _)
-                                        | RevenirSur s when delta <> 0.0 -> Some(moment s (avisDe s h.id) None)
+                                        | Repondre(s, _) when delta <> 0.0 -> Some(moment s (avisDe s h.id) None)
                                         | _ -> None
 
                                     match nouveau with
@@ -218,7 +234,8 @@ let conseilsSuivis (p: Partie) : ConseilSuivi list =
                         | Some k when k.gain > gainNegligeable ->
                             let x =
                                 { situation = s
-                                  suivi = (k.choix = c)
+                                  // suivi : le joueur l'a voté, et le vote l'a décidé
+                                  suivi = (k.choix = c && decisionDe q2 s = Some c)
                                   gardesAjoutes = garde q2.etat |> List.filter (fun ab -> not (List.contains ab (garde q.etat))) }
 
                             q2, (acc |> List.filter (fun y -> y.situation <> s)) @ [ x ]

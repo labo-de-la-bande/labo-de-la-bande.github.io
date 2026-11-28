@@ -36,8 +36,6 @@ type Modele =
       defi: string option
       /// la dernière décision qui a une scène de réaction : situation, option
       reaction: (string * string) option
-      /// le dernier revirement, pour la carte qui le raconte : situation, choix repris
-      revirement: (string * Choix list * (string * float) list) option
       /// les situations où le joueur a ouvert le champ de son idée
       ideeOuverte: Set<string>
       /// l'habitant dont la fiche est ouverte sous le paysage
@@ -65,8 +63,6 @@ type Message =
     | BasculerApprentissage
     | ChangerDefi
     | FermerReaction
-    | RevenirSur of situation: string
-    | FermerRevirement
     | RevenirDansScene of cle: string
     | OuvrirIdee of situation: string
     | ProposerIdee of situation: string * texte: string
@@ -132,7 +128,6 @@ let initial () =
       apprentissage = false
       defi = None
       reaction = None
-      revirement = None
       ideeOuverte = Set.empty
       habitantOuvert = None
       region = "france"
@@ -173,7 +168,6 @@ let surPartie (p: Partie) (m: Modele) =
         choixScene = parcoursDesScenes p
         ideesProposees = idees p |> List.map (fun (_, s, _) -> s) |> Set.ofList
         reaction = None
-        revirement = None
         erreur = None
         note = None }
 
@@ -217,15 +211,6 @@ let miseAJour msg (m: Modele) =
         let i = suite |> List.tryFindIndex ((=) m.defi) |> Option.defaultValue 0
         { m with defi = suite[(i + 1) % suite.Length] }
     | FermerReaction -> { m with reaction = None }
-    | FermerRevirement -> { m with revirement = None }
-    | RevenirSur s ->
-        let repris = dernierChoix m.partie s |> Option.defaultValue []
-        // l'effet du revirement se calcule avant : après, le ressenti de la décision est oublié
-        let effets = effetRevirement m.partie situationDe[s] repris
-
-        agir (Action.RevenirSur s) m
-        |> Result.map (fun m -> { m with reaction = None; revirement = Some(s, repris, effets); envisage = None })
-        |> resultat
     | RevenirDansScene cle ->
         let deja = m.choixScene.TryFind cle |> Option.defaultValue []
         { m with choixScene = m.choixScene.Add(cle, (if deja.IsEmpty then [] else List.take (deja.Length - 1) deja)) }
@@ -239,13 +224,15 @@ let miseAJour msg (m: Modele) =
     | Decider ->
         match m.envisage with
         | Some(s, c) when not c.IsEmpty ->
-            let reaction =
-                match c with
-                | premier :: _ when situationDe[s].genre = Dilemme -> Some(s, premier.option)
-                | _ -> None
-
             agir (Action.Decider(s, c)) m
-            |> Result.map (fun m -> { m with envisage = None; reaction = reaction })
+            |> Result.map (fun m ->
+                // la réaction suit ce qui a été décidé, qui peut différer du vote du joueur
+                let reaction =
+                    match Journal.decisionDe m.partie s with
+                    | Some(premier :: _) when situationDe[s].genre = Dilemme -> Some(s, premier.option)
+                    | _ -> None
+
+                { m with envisage = None; reaction = reaction })
             |> resultat
         | _ -> m
     | RevolutionSuivante ->
@@ -698,7 +685,8 @@ let carteDecision (m: Modele) (s: Situation) =
                     (fun () ->
                         envoyer (Envisager(s.id, choix))
                         envoyer Decider)
-                    [ texte "Décider" ] ] ]
+                    // un dilemme à un levier se vote (Conseil.voteDeLaDecision)
+                    [ texte (if s.genre = Dilemme && s.leviers.Length = 1 then "Voter" else "Décider") ] ] ]
 
 /// La réaction à la dernière décision, quand elle a une scène.
 /// Ceux qui ne parlent pas dans la réaction : un geste selon leur humeur.
@@ -822,11 +810,47 @@ let panneauAttitudes (m: Modele) (s: Situation) option =
                             (if libelleHumeur humeur = "" then Rien else span (ton humeur) [ texte (libelleHumeur humeur) ])
                             pourquoi m.partie s choix h.id ]) ]
 
+/// Le vote d'une décision : ce que tu as voté, l'assemblée de la cellule, puis les conseils
+/// jusqu'à celui qui tranche (Conseil.fs).
+let panneauVote (s: Situation) (v: Partie.Vote) =
+    let lib o = libelleOptionDe s o
+
+    let assemblee =
+        v.assemblee
+        |> List.map (fun (h, o) -> nomHabitant h + " : " + (match o with Some o -> lib o | None -> "s’abstient"))
+        |> String.concat " · "
+
+    let conseils = v.etages |> List.filter (fun e -> e.niveau > 0)
+    let dernier = conseils |> List.tryLast |> Option.map _.niveau
+
+    let nomConseil (e: Partie.Etage) =
+        if Some e.niveau = dernier && v.palier = "pays" then "Le conseil du pays"
+        elif e.niveau = 1 then "Le conseil des cellules voisines"
+        else $"Le conseil du palier {e.niveau}"
+
+    div
+        "vote"
+        [ h3 "petit-titre" [ texte "Le vote" ]
+          para "" [ texte $"Tu as voté : {lib v.joueur}." ]
+          para "discret" [ texte $"L’assemblée de la cellule : {assemblee}." ]
+          (match v.etages, conseils with
+           | cellule :: _, _ :: _ -> para "" [ texte $"Le mandat que tu portes : {lib cellule.decision}." ]
+           | _ -> Rien)
+          yield!
+              conseils
+              |> List.map (fun e ->
+                  let tous = e.mandat :: e.autres
+                  let pour = tous |> List.filter ((=) e.decision) |> List.length
+                  para "discret" [ texte $"{nomConseil e} : {lib e.decision}, {pour} mandat(s) sur {tous.Length}." ])
+          para "" [ el "strong" [] [ texte $"Décision : {lib v.decision}." ] ]
+          labo "Chacun vote selon ce que l’option fait aux jauges qui comptent pour lui, et s’abstient si rien ne le touche ; à égalité, le sort tranche. Des règles proposées, à contester." ]
+
 let carteReaction (m: Modele) =
     match m.reaction with
     | None -> Rien
     | Some(id, option) ->
         let s = situationDe[id]
+        let vote = m.partie.votes.TryFind id
 
         let libelle =
             s.leviers
@@ -837,13 +861,13 @@ let carteReaction (m: Modele) =
         el
             "article"
             [ "class", "carte reaction" ]
-            [ h2 "" [ texte $"Après ta décision : {libelle}" ]
+            [ h2 "" [ texte (if vote.IsSome then $"Le conseil a décidé : {libelle}" else $"Après ta décision : {libelle}") ]
+              (match vote with Some v -> panneauVote s v | None -> Rien)
               panneauScene m s Apres (Some option)
               panneauAttitudes m s option
               div
                   "actions"
-                  [ bouton "secondaire" (fun () -> envoyer (RevenirSur id)) [ texte "Revenir sur ma décision" ]
-                    bouton "principal" (fun () -> envoyer FermerReaction) [ texte "Continuer" ] ] ]
+                  [ bouton "principal" (fun () -> envoyer FermerReaction) [ texte "Continuer" ] ] ]
 
 /// Le libellé d'un choix : l'option d'un levier, ou le pari.
 let libelleChoix (choix: Choix list) =
@@ -854,37 +878,6 @@ let libelleChoix (choix: Choix list) =
         else
             Tables.optionsDe[c.levier] |> List.tryFind (fun o -> o.id = c.option) |> Option.map _.libelle |> Option.defaultValue c.option)
     |> String.concat ", "
-
-/// Le revirement raconté : ce qu'il coûte en confiance, et les gestes de ceux qu'il touche.
-let carteRevirement (m: Modele) =
-    match m.revirement with
-    | None -> Rien
-    | Some(id, choix, tous) ->
-        let s = situationDe[id]
-        let effets = tous |> List.filter (fun (_, d) -> d <> 0.0)
-
-        let geste h humeur =
-            Jeu.attitudes |> List.tryFind (fun a -> a.habitant = h && a.humeur = humeur) |> Option.map _.texte
-
-        el
-            "article"
-            [ "class", "carte reaction" ]
-            [ h2 "" [ texte $"Tu reviens sur ta décision : {libelleChoix choix}" ]
-              (if effets.IsEmpty then
-                   para "discret" [ texte "Personne ne s’était exprimé sur cette décision." ]
-               else
-                   div
-                       "attitudes"
-                       [ for (h, d) in effets do
-                             let n = nomHabitant h
-
-                             div
-                                 "attitude"
-                                 [ avatar h n
-                                   para "" [ texte (geste h (if d < 0.0 then Decu else Soulage) |> Option.map nommer |> Option.defaultValue n) ]
-                                   span (if d > 0.0 then "puce bon" else "puce faible") [ texte $"{n} {signe d}" ] ] ])
-              labo "Revenir sur une décision coûte de la confiance : ceux qu’elle réjouissait sont déçus, ceux qu’elle inquiétait restent méfiants."
-              div "actions" [ bouton "principal" (fun () -> envoyer FermerRevirement) [ texte "Continuer" ] ] ]
 
 /// Les histoires des habitants, recalculées seulement quand le journal change.
 let mutable private histoiresEnCache: string * Map<string, Journal.Moment list> = "", Map.empty
@@ -904,9 +897,8 @@ let ligneMoment (p: Partie) habitant (mo: Journal.Moment) =
 
     let quoi =
         match mo.action with
-        | Action.Decider(_, c) -> raisonHumeur p s c habitant
+        | Action.Decider _ -> raisonHumeur p s mo.decide habitant
         | Action.Repondre _ -> "Tu lui as répondu dans la conversation."
-        | Action.RevenirSur _ -> "Tu es revenu sur cette décision."
         | _ -> ""
 
     el
@@ -1090,7 +1082,7 @@ let bandeCellule (m: Modele) =
            | Some h -> ficheHabitant m h
            | None -> Rien) ]
 
-/// Les décisions prises, avec la possibilité de revenir sur chacune.
+/// Les décisions prises : on ne revient pas dessus (décision de l'auteur, 28 novembre 2026).
 let panneauDecisions (m: Modele) =
     match decisionsPrises m.partie with
     | [] -> Rien
@@ -1106,10 +1098,7 @@ let panneauDecisions (m: Modele) =
                       div
                           "decision-prise"
                           [ div "" [ div "decision-titre" [ texte s.titre ]; div "discret" [ texte $"{libelleChoix choix} · révolution {r}" ] ]
-                            (if estOuverte m.partie id then
-                                 span "puce" [ texte "à décider" ]
-                             else
-                                 bouton "lien-discret" (fun () -> envoyer (RevenirSur id)) [ texte "Revenir dessus" ]) ]) ]
+                            (if estOuverte m.partie id then span "puce" [ texte "à décider" ] else Rien) ]) ]
 
 let carteFinRevolution (p: Partie) =
     el
@@ -1181,7 +1170,6 @@ let vueJeu (m: Modele) =
                       bandeCellule m
                       (match m.erreur with Some e -> para "erreur" [ texte e ] | None -> Rien)
                       carteReaction m
-                      carteRevirement m
                       yield! ouvertes p |> List.filter (fun s -> s.genre = Constat) |> List.map carteConstat
                       (match courante with
                        | Some s -> carteDecision m s
@@ -1437,18 +1425,9 @@ let depart () =
     | "#apprentissage" -> { m with ecran = EnJeu; apprentissage = true }
     | "#reaction" ->
         match Journal.jouer (Action.Decider("vivre.monnaie", [ { levier = "monnaie"; option = "sans" } ])) m.partie with
-        | Ok p -> { m with ecran = EnJeu; partie = p; reaction = Some("vivre.monnaie", "sans") }
-        | Error _ -> m
-    | "#revirement" ->
-        let choix = [ { levier = "monnaie"; option = "sans" } ]
-
-        match Journal.jouer (Action.Decider("vivre.monnaie", choix)) m.partie with
-        | Ok p1 ->
-            let effets = effetRevirement p1 situationDe["vivre.monnaie"] choix
-
-            match Journal.jouer (Action.RevenirSur "vivre.monnaie") p1 with
-            | Ok p -> { m with ecran = EnJeu; partie = p; revirement = Some("vivre.monnaie", choix, effets) }
-            | Error _ -> m
+        | Ok p ->
+            let decide = Journal.decisionDe p "vivre.monnaie" |> Option.bind List.tryHead |> Option.map _.option |> Option.defaultValue "sans"
+            { m with ecran = EnJeu; partie = p; reaction = Some("vivre.monnaie", decide) }
         | Error _ -> m
     | "#apercu" ->
         let m = { m with ecran = EnJeu }

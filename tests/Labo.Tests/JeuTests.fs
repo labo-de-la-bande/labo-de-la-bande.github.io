@@ -187,10 +187,15 @@ let testsConseilsSuivis =
     testList
         "conseils de Labo suivis"
         // le mécanisme, pas un résultat du modèle : ce que Labo conseille dépend des liens et du stress test
-        [ test "suivre Labo partout : un conseil suivi dit ce que la société s'est mise à garder" {
+        // depuis que le vote décide (28 novembre 2026), un conseil voté par le joueur peut être battu :
+        // il n'est suivi que si le vote l'a décidé
+        [ test "suivre Labo partout : un conseil n'est suivi que si le vote l'a décidé" {
               let p = jouerAvec conseil
-              let ajouts = Journal.conseilsSuivis p |> List.filter (fun c -> c.suivi && not c.gardesAjoutes.IsEmpty)
-              Expect.isNonEmpty ajouts "au moins un conseil suivi a ajouté quelque chose à la liste"
+              let suivis = Journal.conseilsSuivis p
+
+              Expect.isNonEmpty suivis "des conseils ont été donnés"
+
+              Expect.isTrue (suivis |> List.forall (fun c -> not c.suivi || p.votes.TryFind c.situation |> Option.forall (fun v -> v.decision = v.joueur))) "suivi : le vote a donné le choix du joueur"
           }
           test "ne jamais suivre Labo : aucun conseil suivi" {
               let p = jouerAvec (fun _ _ -> None)

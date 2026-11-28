@@ -17,11 +17,22 @@ codé, et ce que l'assistant propose (à contester).
 - **Les paliers du modèle** : cellule (50 personnes), puis des conseils de `del` unités (30), jusqu'au
   sommet.
 
-## Ce qui est codé : le moteur, pas encore le jeu
+## Ce qui est codé
 
-`src/Labo.Jeu/Conseil.fs` calcule le vote ; `labo conseil [stratégie…]` montre, pour chaque dilemme
-d'une façon de jouer, ce que l'assemblée puis le conseil auraient décidé. **La partie applique
-toujours le choix du joueur** : le conseil ne décidera à sa place qu'après relecture.
+`src/Labo.Jeu/Conseil.fs` calcule le vote. **Dans la partie, le vote décide** (décision de l'auteur,
+28 novembre 2026 : « laisser le conseil décider à la place du joueur ») :
+
+- pour un **dilemme à un levier**, le choix du joueur est **son vote** (le bouton dit « Voter ») ;
+  l'assemblée, puis les conseils jusqu'au palier du levier, décident, et c'est leur décision qui
+  s'applique (`Journal.deciderEnConseil`). Le journal d'actions garde le vote du joueur ; le code de
+  partie rejoue les mêmes votes. Après le vote, la carte montre ton vote, l'assemblée, le mandat, ce
+  qu'a décidé chaque conseil, puis la décision ;
+- les préventions, les paris et les dilemmes à plusieurs leviers restent décidés par le joueur
+  (proposition de l'assistant : il n'y a pas encore de règle pour voter un ensemble de choix) ;
+- le modèle, lui, se joue sans vote : `labo explorer` et `labo sensibilite` appliquent le choix de
+  chaque stratégie ; `labo conseil [stratégie…]` montre, à côté, ce que le vote aurait décidé ;
+- un conseil de Labo n'est « suivi » que si le joueur l'a voté **et** que le vote l'a décidé : Labo
+  ne reconnaît sa part que dans ce qui s'est appliqué.
 
 Règles proposées par l'assistant, à contester :
 
@@ -73,5 +84,16 @@ Règles proposées par l'assistant, à contester :
   les employés (`lobsoco-cevipof-2025`), le climat rangé sous Ressources pour les cadres
   (`sdes-opinions-2025`, un rapprochement à contester) ; aucune enquête trouvée sur la sécurité par
   catégorie. Avec le chemin le plus fidèle, le vote décide autrement trois fois sur 24.
-- Puis : le conseil décide à la place du joueur ; le délégué peut s'écarter du mandat, et la
-  confiance en tient compte ; la réunion montre le risque des délégués.
+- ~~Le conseil décide à la place du joueur~~ : fait (28 novembre). Premier effet visible : en
+  suivant Labo partout, l'exil pour le meurtre de sang-froid (`secu.froid`) est battu au conseil des
+  cellules voisines, qui vote « accepter le risque » ; la société ne garde plus l'exil par ce chemin.
+- ~~Revenir sur une décision~~ : **décision de l'auteur (28 novembre)**, on ne revient plus sur
+  aucune décision, votée ou non : ça casse la temporalité. En solo, le joueur pourra plus tard
+  sauvegarder. Retiré du jeu (l'action, la liste « Revenir dessus », la carte du revirement et ses
+  deux coefficients).
+- **Le militantisme** (idée de l'auteur, 28 novembre) : pour peser sur une décision qui se prend au
+  conseil, le joueur milite auprès des cellules voisines. À concevoir : ce que coûte le
+  militantisme (du temps, de la confiance), ce qu'il change (les attachements d'une cellule, son
+  mandat, la participation), et comment il se voit au vote.
+- Puis : le délégué peut s'écarter du mandat, et la confiance en tient compte ; la réunion montre
+  le risque des délégués.

@@ -324,21 +324,17 @@ Ajouts du même jour, après le premier essai de l'auteur :
 - **Dans la conversation** : « Revenir en arrière » rouvre la dernière question ; ce qui a été dit
   reste dit (la confiance déjà gagnée ou perdue ne s'efface pas). « J'ai une idée » reste
   disponible jusqu'à la décision.
-- **Sur toutes les décisions**, avec des conséquences :
-  - la dernière décision de la révolution se **reprend** : le modèle revient à l'état d'avant, la
-    situation se rouvre ;
-  - une décision plus ancienne se **reconsidère** : on ne remonte pas le temps, la situation se
-    présente à nouveau, prend la place d'une décision de la révolution, et le nouveau choix
-    s'applique à l'état présent (et s'installe comme toute décision) ;
-  - dans les deux cas, ceux que la décision réjouissait perdent plus qu'ils n'avaient gagné
-    (`jeu-revirement-deception`), ceux qu'elle inquiétait regagnent moins qu'ils n'avaient perdu
-    (`jeu-revirement-soulagement`), et le journal garde la trace de chaque revirement.
+- ~~**Sur toutes les décisions**, avec des conséquences~~ (reprendre la dernière, reconsidérer une
+  plus ancienne) : **retiré le 28 novembre 2026, décision de l'auteur** : on ne revient plus sur une
+  décision, ça casse la temporalité ; en solo, le joueur pourra plus tard sauvegarder. Pour peser
+  sur une décision prise au-dessus de la cellule, le joueur passera par le **militantisme** auprès
+  des cellules voisines (chantier ouvert, `CHANTIERS.md`).
 - L'hésitation avant de décider reste libre : réfléchir n'est pas puni.
 
 ## 18. Le journal d'actions, la région, et chaque joueur son lieu (21 novembre 2026)
 
 - **Une partie est sa configuration et la liste des actions du joueur** (décider, répondre,
-  proposer une idée, revenir sur une décision, finir une révolution) : l'état se recalcule en les
+  proposer une idée, finir une révolution) : l'état se recalcule en les
   rejouant (`src/Labo.Jeu/Journal.fs`). La partie se sauvegarde dans le navigateur après chaque
   geste et se reprend à l'accueil ; son **code** (une ligne de texte) la rejoue à l'identique
   chez n'importe qui. Les tests vérifient qu'une partie rejouée est égale à la partie jouée.

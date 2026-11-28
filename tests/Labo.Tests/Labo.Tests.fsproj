@@ -11,7 +11,6 @@
     <Compile Include="JeuTests.fs" />
     <Compile Include="TempsTests.fs" />
     <Compile Include="SceneTests.fs" />
-    <Compile Include="RevirementTests.fs" />
     <Compile Include="PrenomsTests.fs" />
     <Compile Include="JournalTests.fs" />
     <Compile Include="..\..\src\Labo.Relais\Proposition.fs" Link="Relais/Proposition.fs" />

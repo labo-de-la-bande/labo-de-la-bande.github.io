@@ -1,6 +1,7 @@
 /// `labo conseil` : ce que l'assemblée de la cellule, puis le conseil des délégués, auraient décidé
-/// à chaque décision d'une façon de jouer de `labo explorer`. La partie se joue comme d'habitude
-/// (le choix du joueur s'applique) : on regarde seulement, à côté, ce qu'aurait donné le vote.
+/// à chaque décision d'une façon de jouer de `labo explorer`. Le parcours se joue comme dans
+/// `labo explorer` (le choix de la stratégie s'applique, sans vote) : on regarde, à côté, ce
+/// qu'aurait donné le vote. Dans le jeu, c'est le vote qui s'applique (Journal.deciderEnConseil).
 module Labo.Jouer.ConseilRapport
 
 open System
@@ -33,7 +34,7 @@ let executer (args: string list) =
     let noms = args |> List.filter (fun a -> not (a.StartsWith "--"))
     let sts = match noms with [] -> [ strategies |> List.find (fun s -> s.id = "fidelite") ] | ns -> strategies |> List.filter (fun s -> List.contains s.id ns)
 
-    printfn "Le conseil des délégués : ce que la cellule, puis le conseil, auraient décidé (la partie applique le choix du joueur)."
+    printfn "Le conseil des délégués : ce que la cellule, puis le conseil, auraient décidé (le parcours applique le choix de la stratégie ; dans le jeu, le vote s'applique)."
     printfn "Chacun vote pour l'option dont les effets lui conviennent le mieux, d'après le modèle et ce qui compte pour lui (attachements.csv)."
     printfn "Règles proposées par l'assistant : src/Labo.Jeu/Conseil.fs."
 
@@ -51,7 +52,9 @@ let executer (args: string list) =
                 // seulement les dilemmes à un levier : un choix parmi des options
                 match s.genre, c with
                 | Dilemme, [ ch ] when s.leviers.Length = 1 ->
-                    let v = Conseil.voter p s ch.levier ch.option
+                  match Conseil.voter p s ch.levier ch.option with
+                  | None -> ()
+                  | Some v ->
                     total <- total + 1
                     if v.decision <> ch.option then differentes <- differentes + 1
 
