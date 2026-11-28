@@ -15,6 +15,18 @@
 ///   options en tête (décision de l'auteur, 28 novembre 2026) ; qui n'est pas touché s'abstient
 ///   (décision de l'auteur).
 ///
+/// Le militantisme (décisions de l'auteur, 28 novembre 2026 : mobiliser et convaincre, avant un vote
+/// et en campagne longue ; il coûte du temps et de la confiance ; d'autres militent aussi) :
+/// - avant un vote, le joueur visite quelques cellules voisines (`militantisme-cellules`) : ceux qui
+///   s'abstiennent votent pour son option avec la probabilité d'un contact au porte-à-porte
+///   (gerber-green2000), ceux qui votent autrement changent d'avis, rarement (kalla-broockman2018) ;
+/// - une campagne, une révolution pour une cause (une jauge), convainc une part des voisins
+///   rencontrés (broockman-kalla2016) : la cause compte désormais pour eux ;
+/// - partout, des membres militent dans leur cellule pour ce qu'ils votent (`militantisme-engagement`),
+///   et chaque campagne du joueur en appelle une autre, pour une cause tirée au sort ;
+/// - chaque action militante prend le temps d'une révolution (`militantisme-par-revolution`) et
+///   coûte de la confiance auprès de ceux de la cellule qui ne pensent pas comme lui.
+///
 /// Le levier dit jusqu'où monte la décision : `cellule` (l'assemblée seule), `entre-cellules` (le
 /// premier conseil), `pays` (jusqu'au sommet). Tout dépend de la graine de la partie : une même
 /// partie donne les mêmes votes.
@@ -23,6 +35,8 @@ module Labo.Jeu.Conseil
 open Labo.Data
 open Labo.Engine
 open Labo.Jeu.Partie
+
+module C = Labo.Data.Coefficients
 
 /// Les effets à terme de chaque option d'un levier : la variation de chaque jauge.
 let effetsDesOptions p (s: Situation) (levier: string) =
@@ -69,6 +83,102 @@ let trancher options votes graine =
         let x, g = tirer graine
         ex[min (ex.Length - 1) (int (x * float ex.Length))], g
 
+// ---------- Le militantisme ----------
+
+/// Les actions militantes du joueur pendant la révolution en cours.
+let actionsMilitantes p =
+    p.journal |> List.sumBy (function Milite(r, _, _) | Campagne(r, _) when r = p.revolution -> 1 | _ -> 0)
+
+/// Le temps qui reste pour militer pendant cette révolution.
+let tempsDeMilitantisme p = int C.militantismeParRevolution - actionsMilitantes p
+
+/// L'option pour laquelle le joueur a milité avant le vote de cette situation.
+let militePour p situation =
+    p.journal |> List.tryPick (function Milite(_, s, o) when s = situation -> Some o | _ -> None)
+
+/// La cause d'une campagne des autres : une jauge tirée au sort, d'après la partie et la révolution.
+let causeDesAutres p (revolution: int) =
+    let js = Jauges.tous |> List.map _.id
+    let x, _ = tirer ((p.graineDepart * 7919L + int64 revolution * 104729L + 17L) % 2147483648L)
+    js[min (js.Length - 1) (int (x * float js.Length))]
+
+/// Les campagnes menées, pour chaque cause : le nombre de révolutions de campagne, celles du joueur
+/// et celles qu'elles appellent chez les autres.
+let campagnes p : (string * int) list =
+    let duJoueur = p.journal |> List.choose (function Campagne(r, j) -> Some(r, j) | _ -> None)
+    let desAutres = duJoueur |> List.map (fun (r, _) -> r, causeDesAutres p r)
+    duJoueur @ desAutres |> List.map snd |> List.countBy id |> List.sortBy fst
+
+/// La part des voisins convaincue par les campagnes pour chaque cause : chaque révolution de
+/// campagne, le militant visite `militantisme-cellules` cellules sur les `d - 1` voisines, et y
+/// convainc `militantisme-persuasion-campagne` des gens.
+let convaincus p (d: int) =
+    let parRevolution = C.militantismePersuasionCampagne * min 1.0 (C.militantismeCellules / float (max 1 (d - 1)))
+    campagnes p |> List.map (fun (j, n) -> j, 1.0 - System.Math.Pow(1.0 - parRevolution, float n))
+
+/// Ce qui compte pour un habitant de la cellule : ses attachements.
+let tientA (habitant: string) (jauge: string) =
+    Jeu.attachements |> List.exists (fun a -> a.habitant = habitant && a.jauge = jauge)
+
+/// Ce que coûte de militer pour une option, dans ta cellule : ceux qui votent autrement t'en veulent,
+/// ceux qui s'abstiennent un peu (tu passes ton temps chez les autres).
+let coutDuMilitantisme p (s: Situation) (option: string) =
+    let effets = effetsDesOptions p s (List.head s.leviers)
+
+    Jeu.habitants
+    |> List.map (fun h ->
+        h.id,
+        match voteDe effets h.id with
+        | Some o when o = option -> 0.0
+        | Some _ -> -C.militantismeConfiance
+        | None -> -C.militantismeConfiance / 2.0)
+    |> List.filter (fun (_, d) -> d <> 0.0)
+    |> colorer p
+
+/// Ce que coûte une campagne pour une cause : ceux qui n'y tiennent pas t'en veulent un peu.
+let coutDeCampagne p (jauge: string) =
+    Jeu.habitants
+    |> List.filter (fun h -> not (tientA h.id jauge))
+    |> List.map (fun h -> h.id, -C.militantismeConfiance / 2.0)
+    |> colorer p
+
+/// Pourquoi on ne peut pas militer pour le vote de cette situation, ou rien si on peut.
+let empechementDeMiliter p situation =
+    match situationDe.TryFind situation with
+    | None -> Some "situation inconnue"
+    | Some s when not (s.genre = Dilemme && s.leviers.Length = 1) -> Some "on ne milite que pour un vote : un dilemme à un levier"
+    | Some _ when not (estOuverte p situation) -> Some "ce vote n'est pas ouvert"
+    | Some s when Options.levierDe[List.head s.leviers].palier = "cellule" -> Some "cette question se décide dans la cellule : pas de conseil où militer"
+    | Some _ when (militePour p situation).IsSome -> Some "tu as déjà milité pour ce vote"
+    | Some _ when tempsDeMilitantisme p <= 0 -> Some "tu n'as plus de temps pour militer pendant cette révolution"
+    | Some _ -> None
+
+/// Militer chez les voisins pour une option, avant le vote.
+let militer p situation (option: string) : Result<Partie, string> =
+    match empechementDeMiliter p situation with
+    | Some raison -> Error raison
+    | None ->
+        let s = situationDe[situation]
+
+        if not (effetsDesOptions p s (List.head s.leviers) |> List.exists (fun (o, _) -> o = option)) then
+            Error $"option fermée : {option}"
+        else
+            Ok
+                { p with
+                    reputation = ajouterReputation (coutDuMilitantisme p s option) p.reputation
+                    journal = Milite(p.revolution, situation, option) :: p.journal }
+
+/// Mener campagne pour une cause pendant cette révolution.
+let menerCampagne p (jauge: string) : Result<Partie, string> =
+    if not (Jauges.tous |> List.exists (fun j -> j.id = jauge)) then Error $"cause inconnue : {jauge}"
+    elif terminee p then Error "la partie est finie"
+    elif tempsDeMilitantisme p <= 0 then Error "tu n'as plus de temps pour militer pendant cette révolution"
+    else
+        Ok
+            { p with
+                reputation = ajouterReputation (coutDeCampagne p jauge) p.reputation
+                journal = Campagne(p.revolution, jauge) :: p.journal }
+
 // ---------- Les autres cellules ----------
 
 /// Qui vote pour un profil : l'habitant dont il reprend les attachements, ou le profil lui-même.
@@ -94,14 +204,112 @@ let tirerProfil graine =
 
     votant (chercher Jeu.profils 0.0), g
 
-/// Ce que vote une autre cellule, tirée au hasard : ses membres, selon leur part dans la
-/// population, puis son mandat.
-let tirerCellule options (votes: Map<string, string option>) graine =
+/// Les forces du militantisme (data/coefficients.csv) ; les tests les forcent pour voir le mécanisme.
+type Forces =
+    { mobilisation: float
+      persuasionVote: float
+      engagement: float
+      cellules: int }
+
+let forces () =
+    { mobilisation = C.militantismeMobilisation
+      persuasionVote = C.militantismePersuasionVote
+      engagement = C.militantismeEngagement
+      cellules = int C.militantismeCellules }
+
+/// Ce qu'il faut savoir pour tirer le vote d'une cellule : les effets des options, et ce que les
+/// campagnes ont fait chez les voisines.
+type Contexte =
+    { forces: Forces
+      options: string list
+      effets: (string * (string * float) list) list
+      /// la part convaincue de chaque cause, chez les voisines
+      causes: (string * float) list
+      /// l'option pour laquelle le joueur milite, s'il milite
+      milite: string option }
+
+/// Le vote de quelqu'un que des campagnes ont convaincu : les causes comptent pour lui en plus.
+let voteConvaincu (ctx: Contexte) votant (causes: string list) =
+    let poids (d: (string * float) list) =
+        ressenti d votant
+        + (causes |> List.sumBy (fun j -> C.militantismePoidsCause * (d |> List.tryFind (fun (x, _) -> x = j) |> Option.map snd |> Option.defaultValue 0.0)))
+
+    let scores = ctx.effets |> List.map (fun (o, d) -> o, poids d)
+
+    match scores |> List.sortByDescending snd with
+    | (o, a) :: (_, b) :: _ when a - b > indifference -> Some o
+    | [ (o, _) ] -> Some o
+    | _ -> None
+
+/// Un contact militant pour une option : qui s'abstient vote pour elle (mobilisation), qui vote
+/// autrement change d'avis (persuasion), chacun avec sa probabilité.
+let contacter (fs: Forces) (option: string) (votes: string option list) graine =
+    votes
+    |> List.fold
+        (fun (acc, g) v ->
+            let x, g2 = tirer g
+
+            let v2 =
+                match v with
+                | None when x < fs.mobilisation -> Some option
+                | Some o when o <> option && x < fs.persuasionVote -> Some option
+                | v -> v
+
+            (v2 :: acc), g2)
+        ([], graine)
+    |> fun (acc, g) -> List.rev acc, g
+
+/// Le vote d'une autre cellule : ses membres, tirés selon leur part ; chez une voisine, certains
+/// convaincus par les campagnes ; puis ses propres militants ; puis le joueur s'il la visite.
+/// Rend son mandat, son mandat sans le joueur, et les voix qu'il a gagnées.
+let tirerCelluleAvec (ctx: Contexte) (votes: Map<string, string option>) (voisine: bool) (visitee: bool) graine =
     let membres, g =
         List.init (membresParCellule ()) id
         |> List.fold (fun (acc, g) _ -> let m, g2 = tirerProfil g in (m :: acc), g2) ([], graine)
 
-    trancher options (membres |> List.map (fun m -> votes[m])) g
+    // les campagnes, chez les voisines seulement
+    let premiers, g =
+        membres
+        |> List.fold
+            (fun (acc, g) m ->
+                if voisine && not ctx.causes.IsEmpty then
+                    let causes, g =
+                        ctx.causes |> List.fold (fun (cs, g) (j, q) -> let x, g2 = tirer g in (if x < q then j :: cs else cs), g2) ([], g)
+
+                    ((if causes.IsEmpty then votes[m] else voteConvaincu ctx m causes) :: acc), g
+                else
+                    (votes[m] :: acc), g)
+            ([], g)
+        |> fun (acc, g) -> List.rev acc, g
+
+    // ses propres militants : une part de ceux qui votent, chacun pour ce qu'il vote
+    let apresMilitants, g =
+        premiers
+        |> List.fold
+            (fun (vs, g) v ->
+                match v with
+                | Some o ->
+                    let x, g2 = tirer g
+                    if x < ctx.forces.engagement then contacter ctx.forces o vs g2 else vs, g2
+                | None -> vs, g)
+            (premiers, g)
+
+    let sans, gTirage = trancher ctx.options apresMilitants g
+
+    match ctx.milite with
+    | Some o when visitee ->
+        // son passage tire au sort à part : avec ou sans lui, la suite des cellules est la même, et
+        // une égalité se départage avec le même tirage ; seul son passage change le mandat
+        let avec, _ = contacter ctx.forces o apresMilitants ((gTirage * 48271L + 11L) % 2147483648L)
+        let gagnees = List.zip apresMilitants avec |> List.filter (fun (a, b) -> a <> b) |> List.length
+        let mandat, _ = trancher ctx.options avec g
+        mandat, sans, gagnees, gTirage
+    | _ -> sans, sans, 0, gTirage
+
+/// Une cellule ordinaire, loin du joueur : ses membres et ses militants.
+let tirerCellule (ctx: Contexte) votes graine =
+    let m, _, _, g = tirerCelluleAvec { ctx with causes = []; milite = None } votes false false graine
+    m, g
 
 /// Tire `n` mandats d'unités d'un palier, connaissant comment se tire une unité.
 let tirerMandats n (tirerUnite: int64 -> string * int64) graine =
@@ -144,7 +352,7 @@ let graineDuVote p (situation: string) (levier: string) =
 
 /// Le vote d'une décision : l'assemblée de la cellule (avec le joueur), puis les conseils. Rien si
 /// l'option du joueur n'est pas ouverte : on ne vote que parmi les options ouvertes.
-let voter p (s: Situation) (levier: string) (choixDuJoueur: string) : Vote option =
+let voterAvec (fs: Forces) p (s: Situation) (levier: string) (choixDuJoueur: string) : Vote option =
     let effets = effetsDesOptions p s levier
     let options = effets |> List.map fst
 
@@ -158,6 +366,15 @@ let voter p (s: Situation) (levier: string) (choixDuJoueur: string) : Vote optio
     let d = max 2 (int (Moteur.curseur "del" p.etat))
     let sommet, unitesAuSommet = Moteur.structure p.etat
 
+    let ctx =
+        { forces = fs
+          options = options
+          effets = effets
+          causes = convaincus p d
+          milite = militePour p s.id |> Option.filter (fun o -> List.contains o options) }
+
+    let celluleOrdinaire = tirerCellule ctx votes
+
     // combien de conseils au-dessus de l'assemblée
     let hauteur =
         match l.palier with
@@ -165,13 +382,30 @@ let voter p (s: Situation) (levier: string) (choixDuJoueur: string) : Vote optio
         | "entre-cellules" -> 1
         | _ -> sommet + 1
 
+    // le premier conseil : les voisines, dont quelques-unes que le joueur a visitées
+    let mutable voixGagnees = 0
+    let mutable basculees = 0
+
+    let voisines n graine =
+        let visites = fs.cellules
+
+        List.init n id
+        |> List.fold
+            (fun (acc, g) i ->
+                let m, sans, gagnees, g2 = tirerCelluleAvec ctx votes true (i < visites) g
+                voixGagnees <- voixGagnees + gagnees
+                if m <> sans then basculees <- basculees + 1
+                (m :: acc), g2)
+            ([], graine)
+        |> fun (acc, g) -> List.rev acc, g
+
     let rec monter niveau (mandat: string) (tirerUnite: int64 -> string * int64) graine etages =
         if niveau > hauteur then
             List.rev etages, mandat
         else
             // au sommet, le conseil réunit les unités qui restent ; plus bas, `d` unités
             let taille = if niveau = sommet + 1 then max 1 (int unitesAuSommet) else d
-            let autres, g = tirerMandats (taille - 1) tirerUnite graine
+            let autres, g = if niveau = 1 then voisines (taille - 1) graine else tirerMandats (taille - 1) tirerUnite graine
             let decision, g = trancher options (Some mandat :: (autres |> List.map Some)) g
             let etage = { niveau = niveau; mandat = mandat; autres = autres; decision = decision }
             // une unité du palier suivant : un conseil de `d` unités de celui-ci, tirées selon leur distribution
@@ -184,8 +418,7 @@ let voter p (s: Situation) (levier: string) (choixDuJoueur: string) : Vote optio
           autres = []
           decision = mandatCellule }
 
-    let etages, decision =
-        monter 1 mandatCellule (tirerCellule options votes) graine [ etageCellule ]
+    let etages, decision = monter 1 mandatCellule celluleOrdinaire graine [ etageCellule ]
 
     Some
         { levier = levier
@@ -193,7 +426,12 @@ let voter p (s: Situation) (levier: string) (choixDuJoueur: string) : Vote optio
           assemblee = assemblee
           joueur = choixDuJoueur
           etages = etages
+          milite = ctx.milite
+          voixGagnees = voixGagnees
+          basculees = basculees
           decision = decision }
+
+let voter p s levier choixDuJoueur = voterAvec (forces ()) p s levier choixDuJoueur
 
 /// La décision qui s'applique dans la partie (décision de l'auteur, 28 novembre 2026 : le conseil
 /// décide à la place du joueur) : pour un dilemme à un levier, le choix du joueur est son vote, et

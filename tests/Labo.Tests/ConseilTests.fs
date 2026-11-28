@@ -53,4 +53,38 @@ let tests =
                       // le code de partie rejoue le même vote
                       let p3 = ok (Journal.decoder (Journal.encoder p2) |> Result.mapError Journal.decrireErreur)
                       Expect.equal (Journal.decisionDe p3 s.id) (Journal.decisionDe p2 s.id) "rejoué à l'identique"
+          }
+          test "on milite pour un vote qui monte au conseil, une fois par révolution, et ça coûte de la confiance" {
+              let p = ok (nouvelle "vivre")
+              Expect.isSome (Conseil.empechementDeMiliter p "vivre.relais") "le relais se décide dans la cellule"
+              Expect.isNone (Conseil.empechementDeMiliter p "vivre.coord") "la coordination monte au conseil"
+              let cout = Conseil.coutDuMilitantisme p situationDe["vivre.coord"] "registre"
+              let p2 = ok (Journal.jouer (Action.Militer("vivre.coord", "registre")) p)
+              Expect.equal (Conseil.militePour p2 "vivre.coord") (Some "registre") "au journal"
+              Expect.isNonEmpty cout "quelqu'un vote autrement ou s'abstient"
+
+              for (h, d) in cout do
+                  Expect.floatClose Accuracy.high (p2.reputation[h] - p.reputation[h]) d h
+
+              Expect.isError (Journal.jouer (Action.MenerCampagne "egalite") p2) "plus de temps pendant cette révolution"
+              let p3 = ok (Journal.decoder (Journal.encoder p2) |> Result.mapError Journal.decrireErreur)
+              Expect.equal p3.reputation p2.reputation "le code rejoue le militantisme"
+          }
+          test "militer fait voter les voisins : mobilisés et convaincus à coup sûr, ils suivent" {
+              let p = ok (Journal.jouer (Action.Militer("vivre.coord", "registre")) (ok (nouvelle "vivre")))
+              let s = situationDe["vivre.coord"]
+              let certain: Conseil.Forces = { mobilisation = 1.0; persuasionVote = 1.0; engagement = 0.0; cellules = 1000 }
+              let v = Conseil.voterAvec certain p s "coord" "registre" |> Option.get
+              Expect.equal v.palier "entre-cellules" "un seul conseil"
+              Expect.equal v.decision "registre" "toutes les voisines visitées votent registre"
+              Expect.isGreaterThan v.voixGagnees 0 "des voix gagnées"
+              let sans = { certain with mobilisation = 0.0; persuasionVote = 0.0 }
+              Expect.equal (Conseil.voterAvec sans p s "coord" "registre" |> Option.get).voixGagnees 0 "sans force, rien"
+          }
+          test "une campagne convainc une part des voisins, et en appelle une autre" {
+              let p = ok (Journal.jouer (Action.MenerCampagne "egalite") (ok (nouvelle "vivre")))
+              let cs = Conseil.campagnes p
+              Expect.equal (cs |> List.sumBy snd) 2 "la tienne et celle des autres"
+              let q = Conseil.convaincus p 30 |> Map.ofList
+              Expect.isGreaterThan q["egalite"] 0.0 "une part convaincue"
           } ]

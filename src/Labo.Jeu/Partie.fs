@@ -24,6 +24,10 @@ type Action =
     | FinirRevolution
     /// le joueur donne un prénom à un habitant, pour cette partie
     | Renommer of habitant: string * prenom: string
+    /// le joueur milite chez les cellules voisines pour une option, avant le vote (Conseil.fs)
+    | Militer of situation: string * option: string
+    /// le joueur mène campagne chez les cellules voisines pour une cause (une jauge), une révolution
+    | MenerCampagne of jauge: string
 
 /// Une ligne du journal de la partie.
 type Entree =
@@ -36,6 +40,10 @@ type Entree =
     | Idee of revolution: int * situation: string * texte: string
     /// une réplique choisie dans une scène
     | Repondu of revolution: int * situation: string * replique: string
+    /// le joueur a milité chez les voisins pour une option, avant le vote
+    | Milite of revolution: int * situation: string * option: string
+    /// le joueur a mené campagne pour une cause pendant cette révolution
+    | Campagne of revolution: int * jauge: string
     /// le bilan d'une révolution qui s'achève
     | Revolu of revolution: int * score: float * scoreFrance: float * viable: bool * fidelite: float
 
@@ -68,6 +76,12 @@ type Vote =
       joueur: string
       /// les paliers traversés, de l'assemblée au sommet
       etages: Etage list
+      /// l'option pour laquelle le joueur a milité chez les voisins, s'il l'a fait
+      milite: string option
+      /// les personnes que son militantisme a fait voter pour elle, dans les cellules visitées
+      voixGagnees: int
+      /// les cellules visitées dont le mandat a basculé grâce à lui
+      basculees: int
       /// la décision finale
       decision: string }
 

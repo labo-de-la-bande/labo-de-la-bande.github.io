@@ -442,6 +442,30 @@ let mutable prenomsJoueursSeuil = 3.0
 /// Nombre de prénoms déclarés différents (même groupe de pays, même décennie, même usage) à partir duquel ils servent seuls au tirage ; en dessous, ils s'ajoutent aux prénoms les plus portés (INE), pour qu'un seul prénom déclaré ne soit pas donné à tout le monde (Jugement, a-classer)
 let mutable prenomsJoueursMinimum = 5.0
 
+/// Le temps du militantisme : actions militantes (avant un vote, ou une campagne) que le joueur peut mener pendant une révolution ; le nombre de décisions, lui, n'est pas limité (Jugement, a-classer)
+let mutable militantismeParRevolution = 1.0
+
+/// Cellules voisines où le joueur peut militer en une révolution (une personne seule ne visite pas tout le conseil) (Jugement, a-classer)
+let mutable militantismeCellules = 3.0
+
+/// Probabilité qu'une personne qui s'abstient vote après un contact militant en personne (environ 8,7 points de participation en plus au porte-à-porte) (Sourcé, a-classer)
+let mutable militantismeMobilisation = 0.087
+
+/// Probabilité qu'un contact militant juste avant un vote fasse changer d'avis quelqu'un qui vote autrement : nulle dans les élections générales, réelle mais d'ampleur non relue dans les votes sur une question (Hypothèse, a-classer)
+let mutable militantismePersuasionVote = 0.02
+
+/// Part des personnes rencontrées pendant une révolution de campagne qui adoptent la cause (une conversation en profondeur change l'opinion d'une personne sur dix, durablement) (Sourcé, a-classer)
+let mutable militantismePersuasionCampagne = 0.1
+
+/// Poids de l'attachement que gagne quelqu'un convaincu par une campagne (le plus faible des poids d'attachements) (Jugement, a-classer)
+let mutable militantismePoidsCause = 1.0
+
+/// Part des personnes qui militent dans leur cellule pour ce qu'elles votent (la part des bénévoles associatifs, presque la même à tout âge : un rapprochement) (Hypothèse, a-classer)
+let mutable militantismeEngagement = 0.24
+
+/// Confiance que perd le joueur auprès d'un habitant de sa cellule qui vote autrement que ce pour quoi il milite (la moitié auprès de qui s'abstient, ou n'a pas la cause à cœur) (Jugement, a-classer)
+let mutable militantismeConfiance = 0.5
+
 /// De quoi lire et écrire chaque valeur (labo sensibilite).
 let reglages : (string * (unit -> float) * (float -> unit)) list =
     [ "monnaie-ecart-depart", (fun () -> monnaieEcartDepart), (fun v -> monnaieEcartDepart <- v)
@@ -589,7 +613,15 @@ let reglages : (string * (unit -> float) * (float -> unit)) list =
       "jeu-malleabilite-jeunes", (fun () -> jeuMalleabiliteJeunes), (fun v -> jeuMalleabiliteJeunes <- v)
       "jeu-paris-par-occasion", (fun () -> jeuParisParOccasion), (fun v -> jeuParisParOccasion <- v)
       "prenoms-joueurs-seuil", (fun () -> prenomsJoueursSeuil), (fun v -> prenomsJoueursSeuil <- v)
-      "prenoms-joueurs-minimum", (fun () -> prenomsJoueursMinimum), (fun v -> prenomsJoueursMinimum <- v) ]
+      "prenoms-joueurs-minimum", (fun () -> prenomsJoueursMinimum), (fun v -> prenomsJoueursMinimum <- v)
+      "militantisme-par-revolution", (fun () -> militantismeParRevolution), (fun v -> militantismeParRevolution <- v)
+      "militantisme-cellules", (fun () -> militantismeCellules), (fun v -> militantismeCellules <- v)
+      "militantisme-mobilisation", (fun () -> militantismeMobilisation), (fun v -> militantismeMobilisation <- v)
+      "militantisme-persuasion-vote", (fun () -> militantismePersuasionVote), (fun v -> militantismePersuasionVote <- v)
+      "militantisme-persuasion-campagne", (fun () -> militantismePersuasionCampagne), (fun v -> militantismePersuasionCampagne <- v)
+      "militantisme-poids-cause", (fun () -> militantismePoidsCause), (fun v -> militantismePoidsCause <- v)
+      "militantisme-engagement", (fun () -> militantismeEngagement), (fun v -> militantismeEngagement <- v)
+      "militantisme-confiance", (fun () -> militantismeConfiance), (fun v -> militantismeConfiance <- v) ]
 
 let tous : Coefficient list =
     List.ofArray [|
@@ -1615,4 +1647,60 @@ let tous : Coefficient list =
         lentillePar = "assistant"
         sources = []
         raison = "Nombre de prénoms déclarés différents (même groupe de pays, même décennie, même usage) à partir duquel ils servent seuls au tirage ; en dessous, ils s'ajoutent aux prénoms les plus portés (INE), pour qu'un seul prénom déclaré ne soit pas donné à tout le monde" }
+      { id = "militantisme-par-revolution"
+        valeur = 1.0
+        statut = Jugement
+        lentille = "a-classer"
+        lentillePar = "assistant"
+        sources = []
+        raison = "Le temps du militantisme : actions militantes (avant un vote, ou une campagne) que le joueur peut mener pendant une révolution ; le nombre de décisions, lui, n'est pas limité" }
+      { id = "militantisme-cellules"
+        valeur = 3.0
+        statut = Jugement
+        lentille = "a-classer"
+        lentillePar = "assistant"
+        sources = []
+        raison = "Cellules voisines où le joueur peut militer en une révolution (une personne seule ne visite pas tout le conseil)" }
+      { id = "militantisme-mobilisation"
+        valeur = 0.087
+        statut = Sourcé
+        lentille = "a-classer"
+        lentillePar = "assistant"
+        sources = [ "gerber-green2000" ]
+        raison = "Probabilité qu'une personne qui s'abstient vote après un contact militant en personne (environ 8,7 points de participation en plus au porte-à-porte)" }
+      { id = "militantisme-persuasion-vote"
+        valeur = 0.02
+        statut = Hypothèse
+        lentille = "a-classer"
+        lentillePar = "assistant"
+        sources = [ "kalla-broockman2018" ]
+        raison = "Probabilité qu'un contact militant juste avant un vote fasse changer d'avis quelqu'un qui vote autrement : nulle dans les élections générales, réelle mais d'ampleur non relue dans les votes sur une question" }
+      { id = "militantisme-persuasion-campagne"
+        valeur = 0.1
+        statut = Sourcé
+        lentille = "a-classer"
+        lentillePar = "assistant"
+        sources = [ "broockman-kalla2016" ]
+        raison = "Part des personnes rencontrées pendant une révolution de campagne qui adoptent la cause (une conversation en profondeur change l'opinion d'une personne sur dix, durablement)" }
+      { id = "militantisme-poids-cause"
+        valeur = 1.0
+        statut = Jugement
+        lentille = "a-classer"
+        lentillePar = "assistant"
+        sources = []
+        raison = "Poids de l'attachement que gagne quelqu'un convaincu par une campagne (le plus faible des poids d'attachements)" }
+      { id = "militantisme-engagement"
+        valeur = 0.24
+        statut = Hypothèse
+        lentille = "a-classer"
+        lentillePar = "assistant"
+        sources = [ "rs-france-benevole2024" ]
+        raison = "Part des personnes qui militent dans leur cellule pour ce qu'elles votent (la part des bénévoles associatifs, presque la même à tout âge : un rapprochement)" }
+      { id = "militantisme-confiance"
+        valeur = 0.5
+        statut = Jugement
+        lentille = "a-classer"
+        lentillePar = "assistant"
+        sources = []
+        raison = "Confiance que perd le joueur auprès d'un habitant de sa cellule qui vote autrement que ce pour quoi il milite (la moitié auprès de qui s'abstient, ou n'a pas la cause à cœur)" }
     |]

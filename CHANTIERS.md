@@ -1182,6 +1182,8 @@ l'est sous cette licence, avec le nom ou le pseudo de la personne qui l'a faite.
   plus comme suivi que s'il a été décidé.
 - **Décision de l'auteur** : on ne revient plus sur une décision, ça casse la temporalité ; en
   solo, le joueur pourra plus tard sauvegarder. Le revirement est retiré du jeu.
-- **Chantier ouvert, le militantisme** (idée de l'auteur) : pour influer sur les cellules voisines,
-  le joueur milite. Ce qu'il coûte, ce qu'il change et comment il se voit au vote : à concevoir
-  ([docs/conseil.md](docs/conseil.md)).
+- **Le militantisme** (idée de l'auteur) : pour influer sur les cellules voisines, le joueur milite.
+  Décisions de l'auteur : mobiliser et convaincre, avant un vote et en campagne, du temps et de la
+  confiance, d'autres militent aussi. Codé avec des chiffres sourcés : un militant seul gagne quelques
+  voix mais ne change jamais une décision dans les parcours mesurés. Règles et questions ouvertes :
+  [docs/conseil.md](docs/conseil.md).

@@ -47,6 +47,9 @@ let executer (args: string list) =
             printfn "\n%s : %s" st.id st.description
             let mutable differentes = 0
             let mutable total = 0
+            let mutable militables = 0
+            let mutable gagnes = 0
+            let mutable perdus = 0
 
             for (p, s, c) in decisions do
                 // seulement les dilemmes à un levier : un choix parmi des options
@@ -75,8 +78,18 @@ let executer (args: string list) =
                     printfn "      joueur : %s · assemblée : %s → mandat : %s" ch.option assemblee mandat
                     if etages <> "" then printfn "      %s" etages
                     printfn "      décision : %s%s" (libelleOption ch.levier v.decision) marque
+
+                    // si le joueur avait milité chez les voisins pour son choix, avant le vote
+                    match Conseil.militer p s.id ch.option |> Result.map (fun pm -> Conseil.voter pm s ch.levier ch.option) with
+                    | Ok(Some vm) ->
+                        militables <- militables + 1
+                        if vm.decision = ch.option && v.decision <> ch.option then gagnes <- gagnes + 1
+                        if vm.decision <> ch.option && v.decision = ch.option then perdus <- perdus + 1
+                        printfn "      en militant pour %s : %d voix gagnées, %d cellule(s) basculée(s) sur %d visitées → %s" ch.option vm.voixGagnees vm.basculees (int Labo.Data.Coefficients.militantismeCellules) vm.decision
+                    | _ -> ()
                 | _ -> ()
 
             printfn "  En tout : %d décision(s) sur %d où le vote aurait donné autre chose que le choix du joueur." differentes total
+            printfn "  En militant avant chaque vote qui monte au conseil (%d) : %d vote(s) gagné(s) pour le choix du joueur, %d perdu(s)." militables gagnes perdus
 
     0

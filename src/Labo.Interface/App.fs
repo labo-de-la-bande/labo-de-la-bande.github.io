@@ -67,6 +67,8 @@ type Message =
     | OuvrirIdee of situation: string
     | ProposerIdee of situation: string * texte: string
     | RenommerHabitant of habitant: string * prenom: string
+    | Militer of situation: string * option: string
+    | MenerCampagne of jauge: string
     | ChoisirRegion of region: string
     | ChoisirDepart of tranche: string
     | OuvrirHabitant of habitant: string
@@ -217,6 +219,8 @@ let miseAJour msg (m: Modele) =
     | OuvrirIdee s -> { m with ideeOuverte = m.ideeOuverte.Add s }
     | ProposerIdee(s, texte) when texte.Trim() = "" -> { m with ideeOuverte = m.ideeOuverte.Remove s }
     | RenommerHabitant(h, n) -> agir (Action.Renommer(h, n)) m |> resultat
+    | Militer(s, o) -> agir (Action.Militer(s, o)) m |> resultat
+    | MenerCampagne j -> agir (Action.MenerCampagne j) m |> resultat
     | ProposerIdee(s, texte) ->
         agir (Action.ProposerIdee(s, texte)) m
         |> Result.map (fun m -> { m with ideesProposees = m.ideesProposees.Add s; ideeOuverte = m.ideeOuverte.Remove s })
@@ -592,6 +596,37 @@ let conseilLabo (m: Modele) (s: Situation) =
         | Some _ -> labo "Mode apprentissage : aucune option ne remonte ton maillon faible ni le score ici. Choisis selon tes principes."
         | None -> Rien
 
+/// Des prénoms, en une phrase : « Jeanne, Malik et Sam ».
+let enumerer (noms: string list) =
+    match List.rev noms with
+    | [] -> ""
+    | [ n ] -> n
+    | dernier :: reste -> String.concat ", " (List.rev reste) + " et " + dernier
+
+/// Militer chez les cellules voisines avant un vote qui monte au conseil (Conseil.fs).
+let blocMilitantisme (m: Modele) (s: Situation) (choix: Choix list) =
+    let libelle l o = Tables.optionsDe[l] |> List.tryFind (fun x -> x.id = o) |> Option.map _.libelle |> Option.defaultValue o
+
+    match s.genre, choix with
+    | Dilemme, [ ch ] when s.leviers.Length = 1 && Tables.levierDe[ch.levier].palier <> "cellule" ->
+        match Conseil.militePour m.partie s.id with
+        | Some o -> para "discret" [ texte $"Tu as milité chez les cellules voisines pour : {libelle ch.levier o}." ]
+        | None ->
+            match Conseil.empechementDeMiliter m.partie s.id with
+            | Some raison -> para "discret" [ texte $"Militer chez les voisines : {raison}." ]
+            | None ->
+                let cout = Conseil.coutDuMilitantisme m.partie s ch.option |> List.map (fst >> nomHabitant)
+                let n = int Coefficients.militantismeCellules
+
+                div
+                    "militer"
+                    [ para
+                          "discret"
+                          [ texte $"Avant le vote, tu peux militer dans {n} cellules voisines pour « {libelle ch.levier ch.option} » : faire voter ceux qui s’abstiennent, convaincre parfois ceux qui votent autrement. Ça prend ton temps de la révolution"
+                            texte (if cout.IsEmpty then "." else $", et {enumerer cout} t’en voudront un peu.") ]
+                      bouton "secondaire" (fun () -> envoyer (Militer(s.id, ch.option))) [ texte "Militer pour cette option" ] ]
+    | _ -> Rien
+
 let carteDecision (m: Modele) (s: Situation) =
     let choix =
         match m.envisage with
@@ -668,6 +703,7 @@ let carteDecision (m: Modele) (s: Situation) =
            else
                Rien)
           div "options" options
+          blocMilitantisme m s choix
           (match apercu with
            | Some a ->
                div
@@ -842,6 +878,10 @@ let panneauVote (s: Situation) (v: Partie.Vote) =
                   let tous = e.mandat :: e.autres
                   let pour = tous |> List.filter ((=) e.decision) |> List.length
                   para "discret" [ texte $"{nomConseil e} : {lib e.decision}, {pour} mandat(s) sur {tous.Length}." ])
+          (match v.milite with
+           | Some o ->
+               para "discret" [ texte $"Tu avais milité pour « {lib o} » : {v.voixGagnees} personne(s) ont voté pour elle grâce à toi, et {v.basculees} cellule(s) visitée(s) ont changé de mandat." ]
+           | None -> Rien)
           para "" [ el "strong" [] [ texte $"Décision : {lib v.decision}." ] ]
           labo "Chacun vote selon ce que l’option fait aux jauges qui comptent pour lui, et s’abstient si rien ne le touche ; à égalité, le sort tranche. Des règles proposées, à contester." ]
 
@@ -899,6 +939,7 @@ let ligneMoment (p: Partie) habitant (mo: Journal.Moment) =
         match mo.action with
         | Action.Decider _ -> raisonHumeur p s mo.decide habitant
         | Action.Repondre _ -> "Tu lui as répondu dans la conversation."
+        | Action.Militer(_, o) -> "Tu as milité chez les voisins pour « " + libelleOptionDe s o + " »."
         | _ -> ""
 
     el
@@ -1100,6 +1141,31 @@ let panneauDecisions (m: Modele) =
                           [ div "" [ div "decision-titre" [ texte s.titre ]; div "discret" [ texte $"{libelleChoix choix} · révolution {r}" ] ]
                             (if estOuverte m.partie id then span "puce" [ texte "à décider" ] else Rien) ]) ]
 
+/// Mener campagne pour une cause, une révolution, chez les cellules voisines (Conseil.fs).
+let panneauCampagne (m: Modele) =
+    let p = m.partie
+    let menees = Conseil.campagnes p |> List.filter (fun (j, _) -> p.journal |> List.exists (function Campagne(_, x) -> x = j | _ -> false))
+
+    if terminee p then
+        Rien
+    else
+        el
+            "details"
+            [ "class", "groupe campagne" ]
+            [ el "summary" [] [ texte "Mener campagne pour une cause" ]
+              para
+                  "discret"
+                  [ texte
+                        $"Une révolution de campagne chez les cellules voisines convainc une part des gens rencontrés : la cause comptera pour eux quand ils voteront. D’autres font campagne aussi, pour d’autres causes. Ça prend ton temps de la révolution, et ceux de ta cellule qui n’y tiennent pas t’en voudront un peu." ]
+              (if menees.IsEmpty then
+                   Rien
+               else
+                   para "" [ texte ("Tes campagnes : " + (menees |> List.map (fun (j, _) -> libelleJauge j) |> String.concat ", ") + ".") ])
+              (if Conseil.tempsDeMilitantisme p <= 0 then
+                   para "discret" [ texte "Tu as déjà milité pendant cette révolution." ]
+               else
+                   div "causes" [ for j in Jauges.tous -> bouton "lien-discret" (fun () -> envoyer (MenerCampagne j.id)) [ texte (libelleJauge j.id) ] ]) ]
+
 let carteFinRevolution (p: Partie) =
     el
         "article"
@@ -1174,7 +1240,7 @@ let vueJeu (m: Modele) =
                       (match courante with
                        | Some s -> carteDecision m s
                        | None -> carteFinRevolution p) ]
-                panneauJauges p apresEnvisage (panneauDecisions m) ]
+                panneauJauges p apresEnvisage (div "" [ panneauDecisions m; panneauCampagne m ]) ]
           nouvelles m ]
 
 /// Copie le code de la partie (le presse-papiers peut être refusé : le code reste affiché).

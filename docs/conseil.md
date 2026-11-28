@@ -91,9 +91,50 @@ Règles proposées par l'assistant, à contester :
   aucune décision, votée ou non : ça casse la temporalité. En solo, le joueur pourra plus tard
   sauvegarder. Retiré du jeu (l'action, la liste « Revenir dessus », la carte du revirement et ses
   deux coefficients).
-- **Le militantisme** (idée de l'auteur, 28 novembre) : pour peser sur une décision qui se prend au
-  conseil, le joueur milite auprès des cellules voisines. À concevoir : ce que coûte le
-  militantisme (du temps, de la confiance), ce qu'il change (les attachements d'une cellule, son
-  mandat, la participation), et comment il se voit au vote.
+- **Le militantisme** (idée de l'auteur, 28 novembre) : codé, voir plus bas.
 - Puis : le délégué peut s'écarter du mandat, et la confiance en tient compte ; la réunion montre
   le risque des délégués.
+
+## Le militantisme (28 novembre 2026)
+
+**Décisions de l'auteur** : le militantisme **mobilise et convainc** ; il coûte **du temps et de la
+confiance** ; on milite **avant un vote et en campagne longue** ; **d'autres militent aussi**.
+
+Règles proposées par l'assistant, à contester (`src/Labo.Jeu/Conseil.fs`, coefficients
+`militantisme-*`) :
+
+- **avant un vote** qui monte au conseil, le joueur visite 3 cellules voisines sur les 29
+  (`militantisme-cellules`, jugement : une personne seule ne visite pas tout le conseil). Ceux qui
+  s'abstiennent votent pour son option avec une probabilité de 8,7 % (`gerber-green2000` : le
+  porte-à-porte en personne fait monter la participation d'environ 8,7 points) ; ceux qui votent
+  autrement changent d'avis avec 2 % (`kalla-broockman2018` : nul dans les élections générales,
+  réel dans les votes sur une question, ampleur non relue ; hypothèse) ;
+- **en campagne**, une révolution pour une cause (une jauge) : chez les 3 cellules visitées, une
+  personne sur dix adopte la cause (`broockman-kalla2016`), qui compte alors pour elle avec le plus
+  petit poids d'attachement. Sur les 29 voisines, cela fait environ 1 % de convaincus par révolution ;
+- **d'autres militent** : dans chaque cellule, partout, 24 % de ceux qui votent militent dans leur
+  cellule pour ce qu'ils votent (`rs-france-benevole2024` : la part des bénévoles, presque la même à
+  tout âge ; l'idée que les retraités militent plus ne tient plus) ; chaque campagne du joueur en
+  appelle une autre, pour une cause tirée au sort ;
+- **le temps** : une action militante par révolution (`militantisme-par-revolution`). Le nombre de
+  décisions par révolution, lui, n'est pas limité (100), d'où ce budget à part ;
+- **la confiance** : militer pour une option coûte 0,5 de confiance auprès de chaque habitant de ta
+  cellule qui vote autrement, 0,25 auprès de qui s'abstient ; une campagne coûte 0,25 auprès de qui
+  ne tient pas à la cause ;
+- le militantisme ne touche que les voisines (le premier conseil) ; il monte plus haut par leurs
+  mandats. Le militantisme des autres joue partout, mais pas dans l'assemblée de ta cellule, qui
+  est la réunion du jeu.
+
+**Ce que montre `labo conseil`** : en militant avant chacun des 20 votes qui montent au conseil, avec
+trois façons de jouer, le joueur gagne 1 à 3 voix et fait parfois basculer une cellule, mais **ne
+change jamais la décision** : 3 cellules sur 29 ne font pas un conseil. C'est ce que disent les
+chiffres sourcés ; le militantisme pèse quand un vote est serré, ou par les campagnes, à la longue
+(pas encore mesuré).
+
+À décider :
+
+- si un militant seul doit pouvoir changer un vote (plus de cellules visitées, militer avec
+  d'autres habitants de ta cellule, des militants qui en entraînent d'autres) ;
+- ce que valent les campagnes à la longue : elles ne s'effacent pas aujourd'hui, alors qu'une
+  persuasion précoce s'efface avant le vote (`kalla-broockman2018`) ;
+- les campagnes des autres : une cause tirée au sort est une proposition, faute de mieux.

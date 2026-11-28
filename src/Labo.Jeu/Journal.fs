@@ -56,6 +56,8 @@ let jouer (a: Action) (p: Partie) : Result<Partie, string> =
         | ProposerIdee(s, t) -> Ok(proposerIdee p s t)
         | FinirRevolution -> finirRevolution p |> Result.mapError decrire
         | Renommer(h, n) -> renommer p h n
+        | Militer(s, o) -> Conseil.militer p s o
+        | MenerCampagne j -> Conseil.menerCampagne p j
 
     resultat |> Result.map (fun p2 -> { p2 with actions = p.actions @ [ a ] })
 
@@ -73,6 +75,7 @@ let rejouer (c: Configuration) (actions: Action list) =
 // ---------- Le code de partie ----------
 // labo1|région|graine|hasard|tranche,tranche|action|action…
 // D:situation:levier=option,levier=option · R:situation:réplique · I:situation:texte · F
+// M:situation:option (militer avant un vote) · C:jauge (mener campagne)
 // N:habitant:prénom
 
 let encoderAction =
@@ -82,6 +85,8 @@ let encoderAction =
     | ProposerIdee(s, t) -> "I:" + s + ":" + Uri.EscapeDataString t
     | FinirRevolution -> "F"
     | Renommer(h, n) -> "N:" + h + ":" + Uri.EscapeDataString n
+    | Militer(s, o) -> "M:" + s + ":" + o
+    | MenerCampagne j -> "C:" + j
 
 let decoderAction (texte: string) =
     match texte.Split ':' with
@@ -91,6 +96,8 @@ let decoderAction (texte: string) =
     | [| "R"; s; r |] -> Ok(Repondre(s, r))
     | [| "I"; s; t |] -> Ok(ProposerIdee(s, Uri.UnescapeDataString t))
     | [| "N"; h; n |] -> Ok(Renommer(h, Uri.UnescapeDataString n))
+    | [| "M"; s; o |] -> Ok(Militer(s, o))
+    | [| "C"; j |] -> Ok(MenerCampagne j)
     | [| "D"; s; c |] ->
         let choix =
             c.Split ','
@@ -196,6 +203,7 @@ let histoires (p: Partie) : Map<string, Moment list> =
                                             | Some v -> Some(moment s (Some v) (Some(humeurDans q2 situationDe[s] c h.id)))
                                             | None when delta <> 0.0 -> Some(moment s None (Some(humeurDans q2 situationDe[s] c h.id)))
                                             | None -> None
+                                        | Militer(s, _) when delta <> 0.0 -> Some(moment s None None)
                                         | Repondre(s, _) when delta <> 0.0 -> Some(moment s (avisDe s h.id) None)
                                         | _ -> None
 
