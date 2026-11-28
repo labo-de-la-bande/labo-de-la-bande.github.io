@@ -34,6 +34,13 @@ Pour signaler un chiffre dépassé : le lien « signaler » à côté de chaque 
 | Violences sexuelles non poursuivies (83 %, affaires de 2012 à 2019 ; viols : 92 % en 2019) | à la prochaine note IPP | la première version donnait 86 %, corrigée en mai 2025 |
 | Technique et IA (constat d'octobre 2026) : électricité des data centers (RTE), empreinte du numérique (ADEME-Arcep), parts du cloud (Synergy), vidéosurveillance algorithmique (expérimentation jusqu'à fin 2027), recours contre l'algorithme de la CNAF (Conseil d'État), illectronisme (Insee) | tous les trois mois | sujet qui bouge très vite ; plusieurs chiffres lus dans des sources secondaires |
 | Autres privations de liberté à ajouter à la jauge Liberté de la France : psychiatrie sans consentement (76 000 personnes en 2022), garde à vue, zones d'attente | dès qu'on trouve le nombre de personnes enfermées à un instant donné | le Contrôleur général des lieux de privation de liberté publie des « éléments de chiffrage » |
+| Temporalité jusqu'à la rupture (chantier du 28 novembre 2026) : prévision climatique de l'OMM | chaque année, mai (la mise à jour 2026 reste à lire) | `omm2025` : la date du seuil de +1,5 °C |
+| Temporalité : intérêts de la dette (Cour des comptes) | février et juin | `cdc-spfp2026` : la projection pour 2029 |
+| Temporalité : Haut Conseil pour le climat | chaque année, juillet | `hcc2025`, `hcc2026` : la France prête ou non face au climat |
+| Temporalité : bilan énergétique (SDES) | chaque année, avril (provisoire) | `sdes24`, `sdes25-provisoire` : part du pétrole, indépendance énergétique |
+| Temporalité : limites planétaires (Planetary Health Check) | chaque année, septembre | `phc2025` |
+| Temporalité : Global Risks Report (Forum économique mondial) | chaque année, janvier | `wef2026` |
+| Temporalité : TRACC et Revue nationale stratégique | à chaque révision | `tracc`, `rns2025` : si l'État change sa trajectoire climatique ou sa lecture des menaces |
 
 ## Comment faire une mise à jour
 

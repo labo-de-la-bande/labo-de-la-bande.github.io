@@ -1078,3 +1078,95 @@ l'est sous cette licence, avec le nom ou le pseudo de la personne qui l'a faite.
   dire, vérifier (le geste du quiz) ou le contredire, avec un effet sur sa confiance et celle de la
   cellule ; un rôle parmi les autres (« le relais de rumeurs »), nommé à chaque partie, comme le
   veut la bible. Il ne relaie que des rumeurs de la table, donc réelles et réfutées.
+
+## La temporalité : d'aujourd'hui à la rupture, si rien ne change (28 novembre 2026)
+
+- **Idée de l'auteur** : la partie couvre le temps qui va d'aujourd'hui au moment où la société
+  actuelle rompt. Cette rupture n'est pas un événement unique : plusieurs crises s'enchaînent.
+- **Décision de l'auteur : on part du principe que rien ne change politiquement.** Un pays comme
+  la France garde son cap, voire l'aggrave. Le jeu l'affiche comme une hypothèse (« si rien ne
+  change »), pas comme une prédiction.
+- **Remarque de l'auteur : le jeu peut durer des années, et le pays réel peut changer.** Chaque
+  jalon de la temporalité porte sa source et la date où cette source sera révisée ; si la France
+  change de cap, on révise le jalon, et la date de rupture suit.
+- **Décision de l'auteur : la partie se termine en 2100**, et le jeu y va en accéléré. En 2100, un
+  bilan dit ce qu'ont donné les décisions prises. 2100 est la fin de la partie, pas la date de la
+  rupture : celle-ci peut venir avant, ou pas du tout. C'est aussi l'horizon des sources (`tracc`,
+  `herrington2021`, `earth4all2022`, `kemp2025`).
+- **Le nom du jeu, à reprendre** : l'auteur a d'abord retenu « Le Labo de la Bande : jusqu'en
+  2100 », puis est revenu sur ce choix le même jour ; la question reste ouverte. « 2100 » seul a
+  été écarté : déjà pris (*2100*, 2019 ; *Warzone 2100*, 1999 ; *Speedball 2100*), introuvable
+  dans une recherche, et il annonce un jeu post-apocalyptique alors que la partie commence
+  aujourd'hui.
+- **Propositions de l'assistant sur 2100, à contester** :
+  - afficher que l'incertitude grandit : avant 2035 des chiffres officiels, de 2035 à 2050 des
+    scénarios, après 2050 des hypothèses et des pires cas ; le statut de chaque jalon le montre ;
+  - un temps qui accélère pendant les périodes calmes et ralentit quand une crise ou une décision
+    arrive (voir « Le temps du jeu », plus haut) ;
+  - 75 ans, trois générations : les habitants vieillissent, meurent, leurs enfants prennent la
+    suite (voir « Des personnages qui changent de rôle ») ;
+  - le bilan juge l'état de la société en 2100 et aussi sa trajectoire, pour éviter le piège des
+    jeux à date fixe où l'on sacrifie l'avenir à l'approche de la fin ;
+  - question ouverte en multijoueur : combien d'années par jour, par semaine ou par séance réelle,
+    et comment un joueur absent rattrape ce que les bots ont vécu à sa place.
+- **Ce que disent les sources** (toutes dans `data/sources.csv`, trouvées et résumées par une
+  recherche en ligne le 28 novembre ; textes intégraux non lus) : aucune ne date une rupture
+  totale. Leurs scénarios « on ne change rien » datent des maillons :
+
+  | Quand | Ce qui casse | Source |
+  |---|---|---|
+  | années 2020 (en cours) | cohésion politique : appauvrissement, élites en concurrence, État affaibli | `turchin-korotayev2020` |
+  | 2025-2029 | +1,5 °C dans le monde (moyenne sur cinq ans, 70 % de chances) | `omm2025` |
+  | dès +1,5 °C | quatre points de bascule climatiques probables, six possibles | `armstrong-mckay2022` |
+  | 2025 (fait) | 7 limites planétaires sur 9 dépassées | `phc2025` |
+  | années 2030 | 10 à 20 % de pétrole en moins chez les fournisseurs de l'Union européenne | `shift-petrole2021` |
+  | vers 2040 | la production décroche (scénario BAU2 du modèle World3) | `herrington2021` |
+  | jusqu'en 2050 | bien-être en baisse de 40 %, tensions sociales en hausse | `earth4all2022` |
+  | 2070-2090 | jusqu'à 50 % de PIB mondial perdu (pire cas plausible) | `ifoa2025` |
+
+  Pour la France :
+
+  | Quand | Ce qui se passe | Source |
+  |---|---|---|
+  | 2030, 2050, 2100 | +2 °C, +2,7 °C, +4 °C en France hexagonale | `tracc` |
+  | 2025-2026 | « la France n'est pas encore prête » face au climat | `hcc2025`, `hcc2026` |
+  | 2029 | intérêts de la dette vers 100 Md€ (3 % du PIB), contre 65,7 en 2025 | `cdc-spfp2026` |
+  | d'ici 2030 | « une guerre ouverte contre le cœur de l'Europe », menace principale selon l'État | `rns2025` |
+  | aujourd'hui | pétrole : 39 % de la consommation finale, presque tout importé | `sdes24` |
+  | aujourd'hui | dépendances pour l'alimentation animale, les protéines végétales, les engrais | `senat-souverainete2022`, `senat-ferme2022`, `senat-dependance2026` |
+
+- **Ce qui va dans l'autre sens, à afficher aussi** : l'indépendance énergétique de la France
+  progresse (62,7 % en 2025, le plus haut depuis 1970, `sdes25-provisoire`). Ne garder que les
+  sources qui vont vers la rupture serait trier les faits selon la thèse.
+- **Pour lire l'enchaînement** : `lawrence2024` (un choc tombe sur des tensions lentes ; tensions
+  communes, dominos, boucles entre systèmes), `centeno2015` (l'interdépendance propage les chocs),
+  `motesharrei2014` (les inégalités seules peuvent suffire), `kemp-endgame2022` (famine,
+  événements extrêmes, conflits, maladies). Ordres de grandeur : `kemp2025` (un État dure 326 ans
+  en moyenne ; 20 à 50 % de risque d'effondrement mondial avant 2100). Opinions, à citer comme
+  telles : `wef2026` (sondage de dirigeants), `cochet2019` (position très contestée).
+- **Ce que les sources ne disent pas** : que le déclin de la société est forcé. Le déclin
+  matériel (énergie, climat, fin de la croissance) est presque acquis ; la rupture sociale dépend
+  de la façon dont on y réagit (`herrington2021` scénario CT, `earth4all2022` « Giant Leap »,
+  `motesharrei2014`). C'est pour cela que l'hypothèse « rien ne change » doit rester visible.
+- **Propositions de l'assistant, à contester** :
+  - un enchaînement possible, construit en reliant des sources, jamais publié tel quel :
+    instabilité politique (déjà là) → seuil climatique (fin des années 2020) → moins de pétrole
+    importé (années 2030) → la production décroche (vers 2040) → tensions au maximum (vers 2050).
+    La rupture tomberait **entre 2040 et 2050**, quand la production chute et que les tensions
+    sont au plus haut ;
+  - deux couches : un **décor daté** (climat, énergie, ressources, dette, presque acquis) et une
+    **rupture sociale non datée d'avance**, qui sort du modèle selon la façon dont la société
+    encaisse le décor ;
+  - la trajectoire « rien ne change » devient la **France de référence** à laquelle se mesure la
+    société du joueur, comme `labo explorer` compare déjà à la France à 10 et 30 ans ;
+  - chaque jalon devient une ligne de données (date, ce qui se passe, source, statut, date de
+    révision), et `labo doctor` signale ceux dont la source a été révisée.
+- **À chercher** : les chiffres alimentaires (dans les rapports du Sénat), l'eau (débits et
+  nappes, projections Explore2), une mesure de l'instabilité politique en France (pour l'instant,
+  seulement les faits : gouvernements censurés ou tombés en 2024-2025) ; Tainter (*L'effondrement
+  des sociétés complexes*, 1988) et Servigne et Stevens (*Comment tout peut s'effondrer*, 2015),
+  cités de mémoire ; la mise à jour 2026 de l'OMM.
+- **À lire avant d'écrire les données** : les textes intégraux de `herrington2021` (les courbes
+  variable par variable), `shift-petrole2021` (la production pays par pays), `earth4all2022` et
+  `cdc-spfp2026`. Ils donnent les chiffres année par année et les conditions de chaque scénario,
+  et ils permettent de vérifier que la presse n'a rien déformé.
