@@ -53,7 +53,10 @@ Règles proposées par l'assistant, à contester :
 
 ## À décider
 
-- Relire les **attachements** (`data/jeu/attachements.csv`) : ils font les votes.
+- ~~Relire les attachements~~ : **décision de l'auteur (28 novembre)**, ils restent tels quels, trois
+  par habitant, avec la coupure entre ceux qui tiennent au matériel et ceux qui tiennent au social ;
+  l'indifférence est réelle (on ne vote pas sur ce qui ne nous touche pas). Validés par l'auteur
+  (colonne `valide_par`).
 - Ce que fait quelqu'un qui hésite : s'abstenir (aujourd'hui), voter au hasard, ou suivre la voix
   d'un autre (une piste pour la dynamique de réunion : qui parle le plus).
 - La règle d'égalité (le statu quo, aujourd'hui).
