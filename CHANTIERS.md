@@ -945,6 +945,15 @@ l'est sous cette licence, avec le nom ou le pseudo de la personne qui l'a faite.
   groupes armés » de l'ancien jeu, qui n'existe plus ; le texte de la France est un jugement de
   l'assistant) ; la dissuasion cite Nagin sans que sa source soit dans `sources.csv` (`[réf:?]`),
   et Di Tella et Schargrodsky seulement pour la France. À sourcer avant de trancher.
+  **Sourcé le 28 novembre** (huit sources trouvées par recherche en ligne, connues par leurs
+  résumés) : les sociétés sans État face à une armée ont été écrasées (la Commune, `tombs2012` ; la
+  Makhnovchtchina, pourtant armée, `skirda1982`) ; celles qui durent ont une force armée ou un allié
+  armé (Kobané, `kobane2015` ; les zapatistes, `zapatistes-hir`) ; la résistance civile retarde une
+  occupation sans l'empêcher (`roberts1969`), même si, contre un régime, elle réussit plus souvent
+  que la lutte armée (`chenoweth-stephan2008`). La dissuasion : `nagin2013` (la certitude d'être
+  pris, plus que la sévérité) et la grève de la police de Montréal en 1969 (`montreal-1969`). Ces
+  faits confirment le verdict de la cellule face au groupe armé (casse sans force armée), ce qui
+  pèse contre l'espoir du projet : à documenter tel quel. Reste à trancher : la dissuasion.
 - **Ce qu'il faudrait regarder en priorité** (proposition de l'assistant) : les dix verdicts du
   stress test, un par un, avec leurs raisons et leurs sources ; puis la France passée au même stress
   test plutôt qu'une valeur fixe ; puis les parades de l'Échelle et `parades-suffisantes`.
