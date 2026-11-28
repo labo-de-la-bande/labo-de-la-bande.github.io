@@ -523,8 +523,12 @@ comme le registre des manques : décision assumée.
   ceux qui parlent) ; elle vote un mandat et le confie à son délégué, qui le porte au conseil du
   palier du dessus, où se tranchent les grandes questions (la monnaie, la dette, l'armée). Ce qui
   regarde la cellule seule se décide dans l'assemblée.
-- **Questions ouvertes** (proposées par l'assistant, à décider) : qui est le joueur (le délégué,
-  tiré au sort, ou un membre de la cellule qui peut le devenir) ; comment votent les autres cellules
+- **Décision de l'auteur (28 novembre) : le joueur est le délégué de sa cellule, tiré au sort.**
+  Elle ouvre d'autres chantiers, et fait avancer celui des relations entre cellules : le conseil est
+  le lieu où les cellules se rencontrent (`docs/relations-entre-cellules.md`).
+- **Questions ouvertes** (proposées par l'assistant, à décider) : que devient le joueur à la fin de
+  son mandat, s'il est court et tiré au sort (il reste membre de la cellule, et un autre personnage
+  devient délégué ?) ; comment votent les autres cellules
   au conseil (simulées, et sur quelles données) ; ce qui arrive quand le délégué s'écarte du mandat
   (la confiance baisse, la cellule peut le révoquer) ; comment la réunion montre le risque des
   délégués (qui parle le plus, qui décide pour les autres), l'un des mécanismes à jouer.

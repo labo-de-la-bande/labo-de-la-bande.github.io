@@ -23,6 +23,14 @@ relations inter-cellules, on voit l'horizon d'un nouveau chantier ».
 - CHANTIERS pose déjà la question voisine **« la cellule ou le pays ? »** : le joueur pourrait être
   le délégué de sa cellule aux conseils. Les relations entre cellules seraient alors son terrain.
 
+## Décisions de l'auteur (28 novembre 2026)
+
+- Les conversations de la partie sont des **réunions** : la cellule débat en assemblée, vote un
+  mandat et le confie à son délégué, qui le porte au **conseil** du palier du dessus.
+- **Le joueur est ce délégué, tiré au sort.** Le conseil devient le terrain des relations entre
+  cellules : c'est là qu'une cellule demande à une autre d'accueillir quelqu'un, qu'on décide de
+  l'exil ou de l'éloignement, qu'on se partage ce qui manque.
+
 ## Les questions
 
 1. **L'accueil** : qui décide qu'une cellule accueille une personne venue d'ailleurs ? Son
