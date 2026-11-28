@@ -937,6 +937,14 @@ l'est sous cette licence, avec le nom ou le pseudo de la personne qui l'a faite.
   aussi, toute monnaie fait fissurer le vol, avec ou sans gardes (ils réparent après coup, comme la
   police) ; seule l'absence de monnaie tient. Aucune des cinq façons de jouer ne change (elles
   choisissent toutes « sans monnaie », sauf la première option partout, qui ne tenait déjà pas).
+- **Décisions de l'auteur (28 novembre)**, pour la France : la foule, le groupe armé et les
+  compétences rares **fissurent** aussi (la police arrive après coup ; même une armée ne règle pas
+  tout ; la France manque aussi de compétences rares). Sécurité de la France : 54,5 % ; son score
+  passe à 77,5. Question de l'auteur : pourquoi pas de sources pour le groupe armé et la
+  dissuasion ? Réponse : le groupe armé n'en a aucune (la cellule renvoie à une table « Face aux
+  groupes armés » de l'ancien jeu, qui n'existe plus ; le texte de la France est un jugement de
+  l'assistant) ; la dissuasion cite Nagin sans que sa source soit dans `sources.csv` (`[réf:?]`),
+  et Di Tella et Schargrodsky seulement pour la France. À sourcer avant de trancher.
 - **Ce qu'il faudrait regarder en priorité** (proposition de l'assistant) : les dix verdicts du
   stress test, un par un, avec leurs raisons et leurs sources ; puis la France passée au même stress
   test plutôt qu'une valeur fixe ; puis les parades de l'Échelle et `parades-suffisantes`.
