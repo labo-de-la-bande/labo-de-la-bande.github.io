@@ -67,7 +67,12 @@ type Levier =
       defaut: string option
       min: float option
       max: float option
-      pas: float option }
+      pas: float option
+      /// qui tranche : l'assemblée de la cellule (`cellule`), ou le conseil des délégués, entre
+      /// cellules (`entre-cellules`) ou pour tout le pays (`pays`)
+      palier: string
+      /// qui a proposé ce palier : `auteur`, `assistant`, ou un contributeur
+      palierPar: string }
 
 type Ecriture =
     /// `s.supply=829` : un autre champ que l'option écrit

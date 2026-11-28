@@ -32,7 +32,7 @@ let jaugesFrance =
 
 let leviers =
     { chemin = "leviers.csv"
-      entete = [ "id"; "titre_fr"; "ancre"; "genre"; "champ"; "defaut"; "min"; "max"; "pas" ] }
+      entete = [ "id"; "titre_fr"; "ancre"; "genre"; "champ"; "defaut"; "min"; "max"; "pas"; "palier"; "palier_par" ] }
 
 let options =
     { chemin = "options.csv"

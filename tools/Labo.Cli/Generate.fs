@@ -513,7 +513,9 @@ let leviersFs (d: Donnees) =
                   "defaut", option chaine v.defaut
                   "min", option nombre v.min
                   "max", option nombre v.max
-                  "pas", option nombre v.pas ])
+                  "pas", option nombre v.pas
+                  "palier", chaine v.palier
+                  "palierPar", chaine v.palierPar ])
         |> valeursListe "tous" "Levier"
 
     let options =

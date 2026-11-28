@@ -517,7 +517,13 @@ let charger (dossier: string) : Result<Donnees * Avertissement list, Erreur list
                   defaut = if r["defaut"] = "" then None else Some r["defaut"]
                   min = l.NombreOpt(r, "min")
                   max = l.NombreOpt(r, "max")
-                  pas = l.NombreOpt(r, "pas") })
+                  pas = l.NombreOpt(r, "pas")
+                  palier =
+                    (if not (paliersConnus.Contains r["palier"]) then
+                         l.Valeur r "palier" (String.Join(", ", paliersConnus)))
+
+                    r["palier"]
+                  palierPar = provenance r "palier_par" })
 
         let levierDe = leviers |> List.map (fun v -> v.id, v) |> Map.ofList
         let ro = t Schema.options
