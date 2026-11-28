@@ -491,6 +491,11 @@ let effetReputation (s: Situation) (choix: Choix list) =
     |> List.groupBy fst
     |> List.map (fun (h, ds) -> h, ds |> List.sumBy snd)
 
+/// Les attachements des habitants de la cellule (sans ceux des profils des autres cellules, qui ne
+/// vivent pas la partie).
+let attachementsDesHabitants () =
+    Jeu.attachements |> List.filter (fun a -> Jeu.habitants |> List.exists (fun h -> h.id = a.habitant))
+
 /// Le ressenti d'un habitant : la variation des jauges qui comptent pour lui, chacune multipliée
 /// par son poids (data/jeu/attachements.csv).
 let ressenti (deltas: (string * float) list) habitant =

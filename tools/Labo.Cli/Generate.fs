@@ -766,6 +766,19 @@ let jeuFs (d: Donnees) =
                   "validePar", chaine a.validePar ])
         |> valeursListe "attachements" "Attachement"
 
+    let profils =
+        d.profils
+        |> List.map (fun x ->
+            enregistrement
+                [ "id", chaine x.id
+                  "libelle", chaine x.libelle
+                  "habitant", option chaine x.habitant
+                  "part", nombre x.part
+                  "sources", liste chaine x.sources
+                  "raison", chaine x.raison
+                  "provenance", chaine x.provenance ])
+        |> valeursListe "profils" "Profil"
+
     let idees =
         d.idees
         |> List.map (fun i ->
@@ -780,7 +793,7 @@ let jeuFs (d: Donnees) =
                   "reponse", chaine i.reponse ])
         |> valeursListe "idees" "IdeeJoueur"
 
-    String.Join("\n\n", [ habitants; tranches; situations; chiffres; voix; evenements; repliques; attitudes; idees; attachements; typesPartie; defis; abolitions; roles; antecedents ])
+    String.Join("\n\n", [ habitants; tranches; situations; chiffres; voix; evenements; repliques; attitudes; idees; attachements; profils; typesPartie; defis; abolitions; roles; antecedents ])
     |> fichier
         [ "jeu/habitants.csv"
           "jeu/tranches.csv"
@@ -792,6 +805,7 @@ let jeuFs (d: Donnees) =
           "jeu/attitudes.csv"
           "jeu/idees.csv"
           "jeu/attachements.csv"
+          "jeu/profils.csv"
           "jeu/types-partie.csv"
           "jeu/defis.csv"
           "jeu/abolitions.csv"

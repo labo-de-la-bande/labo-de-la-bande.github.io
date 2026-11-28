@@ -148,7 +148,7 @@ let testsSensibilite =
         [ test "une perte sur ce qui compte pour un habitant augmente le poids de cet attachement" {
               let cas =
                   [ for (s, _, p) in casDeRessenti () do
-                        for a in Labo.Data.Jeu.attachements do
+                        for a in attachementsDesHabitants () do
                             match p.ressentis[s.id] |> List.tryFind (fun (j, _) -> j = a.jauge) with
                             | Some(_, d) when d < -1.0 -> yield p, a, d
                             | _ -> () ]
@@ -161,7 +161,7 @@ let testsSensibilite =
           }
           test "la sensibilité retombe en partie à chaque révolution" {
               for (s, _, p) in casDeRessenti () do
-                  for a in Labo.Data.Jeu.attachements do
+                  for a in attachementsDesHabitants () do
                       let maintenant = sensibilite p a.habitant a.jauge
 
                       if maintenant > 0.0 && maintenant < Labo.Data.Coefficients.jeuSensibilitePlafond then
@@ -170,7 +170,7 @@ let testsSensibilite =
           }
           test "la sensibilité ne dépasse jamais le plafond" {
               for (_, _, p) in casDeRessenti () do
-                  for a in Labo.Data.Jeu.attachements do
+                  for a in attachementsDesHabitants () do
                       Expect.isTrue (sensibilite p a.habitant a.jauge <= Labo.Data.Coefficients.jeuSensibilitePlafond) a.jauge
           } ]
 

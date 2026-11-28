@@ -7,8 +7,9 @@
 /// - chacun vote pour l'option dont les effets lui conviennent le mieux, d'après le modèle : les
 ///   jauges que l'option fait bouger, pondérées par ce qui compte pour lui (data/jeu/attachements.csv) ;
 ///   s'il hésite entre deux options aussi bonnes, il s'abstient. Personne n'écrit son vote d'avance ;
-/// - une autre cellule a six membres, tirés parmi les six profils (ce qui compte pour l'aînée, le
-///   boulanger, l'adolescent…), chacun aussi probable : les cellules diffèrent par leur composition ;
+/// - une autre cellule a six membres, tirés parmi les profils de data/jeu/profils.csv selon leur part
+///   dans la population adulte (Insee) : retraités, jeunes, cadres, professions intermédiaires,
+///   employés, ouvriers, artisans, agriculteurs (décision de l'auteur : ajouter les profils manquants) ;
 /// - un conseil regroupe `del` unités (le curseur du modèle, 30 par défaut), jusqu'au sommet ;
 /// - la majorité relative décide ; à égalité, ou si personne ne vote, un tirage au sort parmi les
 ///   options en tête (décision de l'auteur, 28 novembre 2026) ; qui n'est pas touché s'abstient
@@ -70,23 +71,35 @@ let trancher levier votes graine =
 
 // ---------- Les autres cellules ----------
 
-let profils () = Jeu.habitants |> List.map _.id
+/// Qui vote pour un profil : l'habitant dont il reprend les attachements, ou le profil lui-même.
+let votant (pr: Profil) = defaultArg pr.habitant pr.id
 
-/// Membres d'une autre cellule (autant que de profils, six aujourd'hui).
-let membresParCellule () = (profils ()).Length
+/// Tous ceux dont on calcule le vote : les habitants de la cellule et les profils des autres.
+let votants () =
+    (Jeu.habitants |> List.map _.id) @ (Jeu.profils |> List.map votant) |> List.distinct
 
-/// Ce que vote une autre cellule, tirée au hasard : ses membres, puis son mandat.
+/// Membres d'une autre cellule : autant que d'habitants dans la tienne (six aujourd'hui).
+let membresParCellule () = Jeu.habitants.Length
+
+/// Tire un profil selon sa part dans la population adulte (data/jeu/profils.csv).
+let tirerProfil graine =
+    let total = Jeu.profils |> List.sumBy _.part
+    let x, g = tirer graine
+
+    let rec chercher (reste: Profil list) cumul =
+        match reste with
+        | [ pr ] -> pr
+        | pr :: suite -> if x * total < cumul + pr.part then pr else chercher suite (cumul + pr.part)
+        | [] -> failwith "aucun profil"
+
+    votant (chercher Jeu.profils 0.0), g
+
+/// Ce que vote une autre cellule, tirée au hasard : ses membres, selon leur part dans la
+/// population, puis son mandat.
 let tirerCellule p levier (votes: Map<string, string option>) graine =
-    let ps = profils ()
-
     let membres, g =
         List.init (membresParCellule ()) id
-        |> List.fold
-            (fun (acc, g) _ ->
-                let x, g2 = tirer g
-                let i = min (ps.Length - 1) (int (x * float ps.Length))
-                (ps[i] :: acc), g2)
-            ([], graine)
+        |> List.fold (fun (acc, g) _ -> let m, g2 = tirerProfil g in (m :: acc), g2) ([], graine)
 
     trancher levier (membres |> List.map (fun m -> votes[m])) g
 
@@ -156,7 +169,7 @@ let graineDuVote p (situation: string) (levier: string) =
 let voter p (s: Situation) (levier: string) (choixDuJoueur: string) =
     let l = Options.levierDe[levier]
     let effets = effetsDesOptions p s levier
-    let votes = profils () |> List.map (fun h -> h, voteDe effets h) |> Map.ofList
+    let votes = votants () |> List.map (fun h -> h, voteDe effets h) |> Map.ofList
     let assemblee = Jeu.habitants |> List.map (fun h -> h.id, votes[h.id])
     let mandatCellule, graine = trancher levier (Some choixDuJoueur :: (assemblee |> List.map snd)) (graineDuVote p s.id levier)
 

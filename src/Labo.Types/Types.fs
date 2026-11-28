@@ -591,8 +591,22 @@ type IdeeJoueur =
       reponse: string }
 
 /// Ce qui compte pour un habitant : une jauge du modèle, son poids, et pourquoi.
+/// Un profil d'habitant des autres cellules (le conseil des délégués) : sa part dans la population
+/// adulte, et ce qui compte pour lui (les attachements de l'habitant qu'il désigne, ou les siens).
+type Profil =
+    { id: string
+      libelle: string
+      /// l'habitant de la cellule dont il reprend les attachements, ou rien : les siens
+      habitant: string option
+      /// sa part, relative aux autres profils
+      part: float
+      sources: string list
+      raison: string
+      provenance: string }
+
 type Attachement =
-    { habitant: string
+    { /// un habitant de la cellule, ou un profil des autres cellules (data/jeu/profils.csv)
+      habitant: string
       jauge: string
       poids: float
       raison: string

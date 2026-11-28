@@ -43,6 +43,7 @@ type Donnees =
       attitudes: Attitude list
       idees: IdeeJoueur list
       attachements: Attachement list
+      profils: Profil list
       typesPartie: TypePartie list
       defis: Defi list
       abolitions: Abolition list
@@ -1638,12 +1639,49 @@ let charger (dossier: string) : Result<Donnees * Avertissement list, Erreur list
         | 0 -> ()
         | n -> l.Avertir(ParUnAssistant(Schema.roles.chemin, n))
 
+        // les profils des autres cellules (le conseil des délégués) : leur part dans la population adulte
+        let rpf = t Schema.profils
+        l.Uniques rpf "id"
+
+        let profils =
+            rpf
+            |> List.map (fun r ->
+                let habitant = if r["habitant"] = "" then None else Some r["habitant"]
+
+                match habitant with
+                | Some h when not (idsHabitants.Contains h) -> l.Erreur(Reference(r.fichier, r.numero, "habitant", h, "jeu/habitants.csv"))
+                | _ -> ()
+
+                let sources = liste r["sources"]
+
+                for s in sources do
+                    if not (idsSources.Contains s) then
+                        l.Erreur(Reference(r.fichier, r.numero, "sources", s, "sources.csv"))
+
+                let part = l.Nombre(r, "part")
+                if part <= 0.0 then l.Valeur r "part" "un nombre positif"
+
+                { Profil.id = l.Id(r, "id")
+                  libelle = texte (r, "libelle_fr")
+                  habitant = habitant
+                  part = part
+                  sources = sources
+                  raison = texte (r, "raison_fr")
+                  provenance = provenance r "provenance" })
+
+        match profils |> List.filter (fun x -> x.provenance = "assistant") |> List.length with
+        | 0 -> ()
+        | n -> l.Avertir(ParUnAssistant(Schema.profils.chemin, n))
+
+        // un profil sans habitant a ses propres attachements
+        let idsProfilsPropres = profils |> List.filter (fun x -> x.habitant.IsNone) |> List.map _.id |> Set.ofList
+
         // ce qui compte pour chaque habitant : des jauges du modèle, avec un poids et une raison
         let attachements =
             t Schema.attachements
             |> List.map (fun r ->
-                if not (idsHabitants.Contains r["habitant"]) then
-                    l.Erreur(Reference(r.fichier, r.numero, "habitant", r["habitant"], "jeu/habitants.csv"))
+                if not (idsHabitants.Contains r["habitant"] || idsProfilsPropres.Contains r["habitant"]) then
+                    l.Erreur(Reference(r.fichier, r.numero, "habitant", r["habitant"], "jeu/habitants.csv ou un profil sans habitant de jeu/profils.csv"))
 
                 if not (idsJauges.Contains r["jauge"]) then
                     l.Erreur(Reference(r.fichier, r.numero, "jauge", r["jauge"], "jauges.csv"))
@@ -1658,9 +1696,9 @@ let charger (dossier: string) : Result<Donnees * Avertissement list, Erreur list
                   provenance = provenance r "provenance"
                   validePar = r["valide_par"] })
 
-        for h in habitants do
-            if not (attachements |> List.exists (fun a -> a.habitant = h.id)) then
-                l.Erreur(Incomplet(Schema.attachements.chemin, $"aucun attachement pour {h.id}"))
+        for id in Seq.append (habitants |> List.map _.id) idsProfilsPropres do
+            if not (attachements |> List.exists (fun a -> a.habitant = id)) then
+                l.Erreur(Incomplet(Schema.attachements.chemin, $"aucun attachement pour {id}"))
 
         match attachements |> List.filter (fun a -> a.validePar = "") |> List.length with
         | 0 -> ()
@@ -1915,6 +1953,7 @@ let charger (dossier: string) : Result<Donnees * Avertissement list, Erreur list
                   attitudes = attitudes
                   idees = idees
                   attachements = attachements
+                  profils = profils
                   typesPartie = typesPartie
                   defis = defis
                   abolitions = abolitions

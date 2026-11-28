@@ -28,7 +28,12 @@ Règles proposées par l'assistant, à contester :
 - **chacun vote pour l'option dont les effets lui conviennent le mieux**, d'après le modèle : les
   jauges que l'option fait bouger, pondérées par ce qui compte pour lui (`data/jeu/attachements.csv`) ;
   s'il hésite entre deux options aussi bonnes, il s'abstient ;
-- **une autre cellule a six membres, tirés parmi les six profils**, chacun aussi probable ;
+- **une autre cellule a six membres, tirés selon leur part dans la population adulte** parmi huit
+  profils (`data/jeu/profils.csv`, d'après l'Insee) : retraités 28, jeunes 10, cadres 13, professions
+  intermédiaires 14, employés 14, ouvriers 10, artisans et commerçants 4, agriculteurs 1. Cinq
+  reprennent les attachements d'un habitant (les retraités ceux de Jeanne, les professions
+  intermédiaires ceux d'Inès…) ; les cadres, les employés et les ouvriers ont les leurs, proposés
+  par l'assistant (`attachements.csv`), à valider ;
 - **plus haut**, on n'énumère pas les millions de cellules : à chaque palier, 300 unités tirées donnent
   la distribution de leurs mandats, et le palier du dessus tire dans cette distribution ;
 - **la majorité relative décide ; à égalité, ou si personne ne vote, un tirage au sort** parmi les
@@ -61,7 +66,12 @@ Règles proposées par l'assistant, à contester :
   (colonne `valide_par`).
 - **Décisions de l'auteur (28 novembre)** : qui n'est pas touché par une question **s'abstient** ;
   une égalité se règle **par tirage au sort**, comme le tirage des délégués.
-- Donner aux habitants des autres cellules plus de variété : des poids différents, des profils
-  tirés d'après la population (âges, métiers, région), sourcés.
+- ~~Plus de variété dans les autres cellules~~ : **décision de l'auteur (28 novembre), ajouter des
+  profils** pour les groupes que les six habitants ne couvraient pas (ouvriers, employés, cadres).
+  Fait ; les parts viennent de l'Insee (`insee-emploi-2024`, `insee-ages-2025`), les attachements des
+  trois nouveaux profils sont des propositions : le pouvoir d'achat d'abord pour les ouvriers et
+  les employés (`lobsoco-cevipof-2025`), le climat rangé sous Ressources pour les cadres
+  (`sdes-opinions-2025`, un rapprochement à contester) ; aucune enquête trouvée sur la sécurité par
+  catégorie. Avec le chemin le plus fidèle, le vote décide autrement trois fois sur 24.
 - Puis : le conseil décide à la place du joueur ; le délégué peut s'écarter du mandat, et la
   confiance en tient compte ; la réunion montre le risque des délégués.

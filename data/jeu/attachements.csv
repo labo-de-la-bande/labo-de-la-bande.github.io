@@ -17,3 +17,12 @@ agriculteur,echanges,1,ce qu’il achète et vend au-dehors,assistant,auteur
 garde,securite,3,"la sécurité de la cellule, qu’elle garde ce mois-ci",assistant,auteur
 garde,pouvoirs,2,que personne ne confisque les décisions,assistant,auteur
 garde,egalite,1,l’accueil de celles et ceux qui arrivent,assistant,auteur
+ouvriers,niveau-de-vie,3,"les prix et le pouvoir d'achat, première préoccupation des catégories populaires [réf:lobsoco-cevipof-2025]",assistant,
+ouvriers,securite,2,"la sécurité au quotidien (jugement, sans enquête ventilée par catégorie)",assistant,
+ouvriers,egalite,1,"les écarts de revenus (jugement)",assistant,
+employes,niveau-de-vie,3,"les prix et le pouvoir d'achat [réf:lobsoco-cevipof-2025]",assistant,
+employes,egalite,2,"les écarts de revenus (jugement)",assistant,
+employes,securite,1,"la sécurité au quotidien (jugement)",assistant,
+cadres,ressources,2,"le climat et l'énergie : le changement climatique préoccupe 56 % des cadres contre 39 % des ouvriers [réf:sdes-opinions-2025]",assistant,
+cadres,niveau-de-vie,2,"leur niveau de vie (jugement)",assistant,
+cadres,liberte,1,"décider de leur vie et de leur travail (jugement)",assistant,

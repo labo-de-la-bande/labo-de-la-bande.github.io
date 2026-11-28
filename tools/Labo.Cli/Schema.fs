@@ -124,6 +124,7 @@ let typesPartie = fichier "jeu/types-partie.csv" "id,titre_fr,description_fr,pro
 let defis = fichier "jeu/defis.csv" "id,titre_fr,description_fr,interdits,viable,mieux_que_france,seuils,provenance"
 let abolitions = fichier "jeu/abolitions.csv" "id,famille,palier,libelle_fr,quand,calcul,raison_fr,provenance"
 let roles = fichier "jeu/roles.csv" "type,habitant,role,depuis,jusqua,titre_fr,description_fr,acces_fr,provenance"
+let profils = fichier "jeu/profils.csv" "id,libelle_fr,habitant,part,sources,raison_fr,provenance"
 let attachements = fichier "jeu/attachements.csv" "habitant,jauge,poids,raison_fr,provenance,valide_par"
 let idees = fichier "jeu/idees.csv" "id,ticket,titre_fr,par,statut,levier,option,reponse_fr"
 let rumeurs = fichier "jeu/rumeurs.csv" "id,theme,affirmation_fr,qui_fr,quand,ou_fr,verdict,correction_fr,sources,statut,provenance"
@@ -168,6 +169,7 @@ let tous =
       prenomsPays
       prenomsJoueurs
       paysDuMonde
+      profils
       attachements
       antecedents
       typesPartie
