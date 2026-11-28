@@ -929,9 +929,9 @@ l'est sous cette licence, avec le nom ou le pseudo de la personne qui l'a faite.
   la France, le calcul froid est **ouvert** (la prison vient après le meurtre, elle ne l'empêche
   pas) et le vol **fissure** (la police et les assurances réparent après coup). Sécurité de la
   France : 68,2 % ; son score passe à 79,1. Les trois « tient sur le papier » de la cellule, tranchés au
-  cas par cas : la foule et les compétences rares **fissurent** tant que rien ne l'a testé (ou que
-  les formations ne sont pas faites) ; les délégués **tiennent** (quatre niveaux, peu de pouvoir en
-  haut, tirage au sort). Mesuré : les scores baissent d'un point, la Sécurité de la cellule reste à
+  cas par cas : la foule, les délégués et les compétences rares **fissurent** tant que rien ne
+  l'a testé (ou que les formations ne sont pas faites) ; l'auteur avait d'abord gardé « tient »
+  pour les délégués, faute d'une explication claire de l'assistant, puis l'a changé. Mesuré : les scores baissent d'un point, la Sécurité de la cellule reste à
   65 % au plus bas (seuil vital 50 %) ; toutes les attaques d'un cran plus fragiles, huit bilans sur
   dix ne tiennent plus. Alignement décidé par l'auteur : dans la cellule
   aussi, toute monnaie fait fissurer le vol, avec ou sans gardes (ils réparent après coup, comme la
