@@ -401,7 +401,7 @@ secu.invasion,inj1,4,avant,,joueur,joueur,"Résister sans armes, ça a déjà ma
 secu.invasion,inj2,5,avant,,joueur,joueur,"{ado}, tu te battrais ?",,,in6,,,ado:0.5,assistant
 secu.invasion,in5,6,avant,,labo,rappel,"Contre une armée décidée, la défense civile non violente n’a pas fait la preuve de son efficacité.",chenoweth,,in7,,,,assistant
 secu.invasion,in6,7,avant,,ado,dit,"Pas avec un fusil. Mais je bloquerais tout : les routes, les ordinateurs, les usines.",,,in7,,,,assistant
-secu.invasion,in7,8,avant,,boulanger,dit,"Une armée coûte cher. Une milice, ça veut dire des armes dans les foyers.",,,in8,,,,assistant
+secu.invasion,in7,8,avant,,boulanger,dit,"Une armée coûte cher. Une milice, ça veut dire des armes distribuées. Et après, qui les rend ?",,,in8,,,,assistant
 secu.invasion,in8,9,avant,,garde,dit,"Ils sont à la frontière. On décide.",,,,decider,,,assistant
 secu.invasion,inm1,30,apres,milice,agriculteur,dit,"Un fusil dans l’armoire… Je la fermerai à clé.",,,inm2,,,,assistant
 secu.invasion,inm2,31,apres,milice,intersectionnalite,paraphrase,"Qui est armé, et qui est soupçonné d’être l’ennemi de l’intérieur ?",,invasion.milice.egalite,,,,,assistant

@@ -386,6 +386,42 @@ Deux niveaux à distinguer :
   laisse mûrir avant de décider (durée, règle de victoire, force du retournement). Rien n'est codé,
   aucun coefficient n'est créé.
 
+## Ce qui casse sans police, sans prison, sans monnaie : des mécanismes à jouer (28 novembre 2026)
+
+- **Idée de l'auteur** : pour que le jeu fonctionne, il faut trouver des mécanismes qui règlent ce
+  qui casse sans police, sans prison et sans monnaie ; des jeux de stratégie peuvent montrer la
+  difficulté de ces mécanismes. Elle prolonge la décision du 21 novembre (« un jeu par sujet » :
+  on joue le choix au lieu de le cocher, et l'issue revient dans le modèle).
+- **Proposition de l'assistant** : pour chaque attaque qui casse ou fissure, des mécanismes qui ont
+  existé quelque part, sourcés ; un jeu par mécanisme ; l'issue du jeu devient le verdict du stress
+  test (« tient si tu y arrives, et voici ce que ça a coûté »). Précaution : les règles de ces jeux
+  doivent être sourcées et passer par `labo sensibilite`, sinon le biais passe des verdicts aux
+  règles.
+- **Décision de l'auteur : une milice armée est dissoute dès que le conflit est réglé**, pour garder
+  la condition qui permet d'abolir la police. Fait : les options « milice » (invasion, sécession)
+  disent maintenant « levée pour le conflit, dissoute aussitôt après » ; la réplique du boulanger
+  demande « et après, qui les rend ? ».
+- **Idée de l'auteur : le refus de se dissoudre est un ensemble de conditions, qui dépend du profil
+  des personnes armées.** Ce que disent les sources trouvées (résumés) :
+  - en Sierra Leone, avoir servi dans une unité qui a commis des exactions rend la réintégration la
+    plus difficile ; les idéologues, les hommes et les plus jeunes gardent le plus de liens avec leur
+    faction ; les programmes internationaux de désarmement ont peu d'effet
+    (`humphreys-weinstein2007`) ;
+  - en Libye après 2011, des brigades enracinées dans leur ville ne se sont pas dissoutes et ont
+    absorbé les forces de l'État (`libye-chatham2023`) ;
+  - en France en 1944-1945, les FFI ont dû choisir entre l'armée et la vie civile ; la plupart s'y
+    sont pliés, les plus politisés ont refusé un temps : un demi-échec, avec une armée d'État pour
+    les absorber (`ffi-amalgame`).
+- **Proposition de l'assistant : le profil de la milice, choisi par le joueur** (comment on recrute,
+  combien de temps on sert, comment on désigne les chefs, où vont les armes, à quoi on est attaché :
+  sa cellule ou le corps armé, ce qu'on gagne à rester), qui rend la dissolution plus ou moins
+  probable ; puis un jeu de dissolution après le conflit. Les mêmes garde-fous que pour les
+  délégués : tirage au sort, mandat court, révocation.
+- **À trancher par l'auteur** : les coefficients `crime-milice-haut` et `crime-milice-bas` comptent
+  une hausse des homicides due aux armes gardées dans les foyers (`campbell`) ; avec une milice
+  dissoute et des armes rendues, ils ne devraient valoir que pendant le conflit. Et, dans le stress
+  test, une milice dissoute compte encore dans les abus de la force et dans ce que la société garde.
+
 ## Les joueurs créent des scénarios (22 novembre 2026)
 
 - **Idée de l'auteur** : répertorier toutes sortes de conflits et en faire des jeux est un travail
