@@ -518,6 +518,16 @@ comme le registre des manques : décision assumée.
      où le joueur ne pèse que pour sa part ;
   3. le joueur **incarne la société entière** (vue d'en haut, comme dans un jeu de gestion), et la
      cellule n'est qu'un groupe de témoins ; il faut alors le dire.
+- **Décision de l'auteur (28 novembre) : les conversations de la partie sont des réunions, et on
+  combine les deux échelles.** La cellule se réunit en assemblée et débat (les six personnages sont
+  ceux qui parlent) ; elle vote un mandat et le confie à son délégué, qui le porte au conseil du
+  palier du dessus, où se tranchent les grandes questions (la monnaie, la dette, l'armée). Ce qui
+  regarde la cellule seule se décide dans l'assemblée.
+- **Questions ouvertes** (proposées par l'assistant, à décider) : qui est le joueur (le délégué,
+  tiré au sort, ou un membre de la cellule qui peut le devenir) ; comment votent les autres cellules
+  au conseil (simulées, et sur quelles données) ; ce qui arrive quand le délégué s'écarte du mandat
+  (la confiance baisse, la cellule peut le révoquer) ; comment la réunion montre le risque des
+  délégués (qui parle le plus, qui décide pour les autres), l'un des mécanismes à jouer.
 
 ## Le temps du jeu, et la constitution comme point de départ (22 novembre 2026)
 
