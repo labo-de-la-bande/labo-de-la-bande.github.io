@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="Explorer.fs" />
     <Compile Include="Sensibilite.fs" />
+    <Compile Include="ConseilRapport.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>

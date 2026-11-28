@@ -1,0 +1,79 @@
+/// `labo conseil` : ce que l'assemblée de la cellule, puis le conseil des délégués, auraient décidé
+/// à chaque décision d'une façon de jouer de `labo explorer`. La partie se joue comme d'habitude
+/// (le choix du joueur s'applique) : on regarde seulement, à côté, ce qu'aurait donné le vote.
+module Labo.Jouer.ConseilRapport
+
+open System
+open Labo.Data
+open Labo.Jeu
+open Labo.Jeu.Partie
+open Labo.Jouer.Explorer
+
+let libelleOption levier option =
+    match Options.optionsDe[levier] |> List.tryFind (fun o -> o.id = option) with
+    | Some o -> o.libelle
+    | None -> option
+
+/// Joue le parcours comme `labo explorer`, en gardant l'état d'avant chaque décision.
+let rec jouerEnGardant st p acc =
+    match ouvertes p |> List.tryFind estDecision with
+    | Some s ->
+        let c = choisir st p s
+
+        match decider p s.id c with
+        | Ok p2 -> jouerEnGardant st p2 ((p, s, c) :: acc)
+        | Error e -> Error(decrire e)
+    | None when terminee p -> Ok(List.rev acc)
+    | None ->
+        match finirRevolution p with
+        | Ok p2 -> jouerEnGardant st p2 acc
+        | Error e -> Error(decrire e)
+
+let executer (args: string list) =
+    let noms = args |> List.filter (fun a -> not (a.StartsWith "--"))
+    let sts = match noms with [] -> [ strategies |> List.find (fun s -> s.id = "fidelite") ] | ns -> strategies |> List.filter (fun s -> List.contains s.id ns)
+
+    printfn "Le conseil des délégués : ce que la cellule, puis le conseil, auraient décidé (la partie applique le choix du joueur)."
+    printfn "Chacun vote pour l'option dont les effets lui conviennent le mieux, d'après le modèle et ce qui compte pour lui (attachements.csv)."
+    printfn "Règles proposées par l'assistant : src/Labo.Jeu/Conseil.fs."
+
+    for st in sts do
+        let config: Journal.Configuration = { region = "france"; graine = 1L; hasard = false; parcours = parcoursComplet }
+
+        match Journal.commencer config |> Result.bind (fun p -> jouerEnGardant st p []) with
+        | Error e -> eprintfn "%s : %s" st.id e
+        | Ok decisions ->
+            printfn "\n%s : %s" st.id st.description
+            let mutable differentes = 0
+            let mutable total = 0
+
+            for (p, s, c) in decisions do
+                // seulement les dilemmes à un levier : un choix parmi des options
+                match s.genre, c with
+                | Dilemme, [ ch ] when s.leviers.Length = 1 ->
+                    let v = Conseil.voter p s ch.levier ch.option
+                    total <- total + 1
+                    if v.decision <> ch.option then differentes <- differentes + 1
+
+                    let assemblee =
+                        v.assemblee
+                        |> List.map (fun (h, o) -> $"""{(Jeu.habitants |> List.find (fun x -> x.id = h)).nom} {(match o with Some o -> o | None -> "hésite")}""")
+                        |> String.concat ", "
+
+                    let etages =
+                        v.etages
+                        |> List.filter (fun e -> e.niveau > 0)
+                        |> List.map (fun e -> $"conseil {e.niveau} : {e.decision}")
+                        |> String.concat " → "
+
+                    let mandat = (v.etages |> List.head).decision
+                    let marque = if v.decision = ch.option then "" else "   ≠ le choix du joueur"
+                    printfn "  %s (palier %s)" s.titre v.palier
+                    printfn "      joueur : %s · assemblée : %s → mandat : %s" ch.option assemblee mandat
+                    if etages <> "" then printfn "      %s" etages
+                    printfn "      décision : %s%s" (libelleOption ch.levier v.decision) marque
+                | _ -> ()
+
+            printfn "  En tout : %d décision(s) sur %d où le vote aurait donné autre chose que le choix du joueur." differentes total
+
+    0

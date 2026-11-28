@@ -265,4 +265,5 @@ let main argv =
     match List.ofArray argv with
     | "explorer" :: reste -> Explorer.executer reste
     | "sensibilite" :: reste -> Sensibilite.executer reste
+    | "conseil" :: reste -> ConseilRapport.executer reste
     | _ -> jouerEnTexte argv
