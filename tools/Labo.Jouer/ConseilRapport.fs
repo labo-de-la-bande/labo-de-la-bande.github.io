@@ -85,7 +85,7 @@ let executer (args: string list) =
                         militables <- militables + 1
                         if vm.decision = ch.option && v.decision <> ch.option then gagnes <- gagnes + 1
                         if vm.decision <> ch.option && v.decision = ch.option then perdus <- perdus + 1
-                        printfn "      en militant pour %s : %d voix gagnées, %d cellule(s) basculée(s) sur %d visitées → %s" ch.option vm.voixGagnees vm.basculees (int Labo.Data.Coefficients.militantismeCellules) vm.decision
+                        printfn "      en militant pour %s avec %d habitant(s) : %d voix gagnées, %d cellule(s) basculée(s) sur %d visitées → %s" ch.option vm.avec.Length vm.voixGagnees vm.basculees (int Labo.Data.Coefficients.militantismeCellules * (1 + vm.avec.Length)) vm.decision
                     | _ -> ()
                 | _ -> ()
 

@@ -87,14 +87,18 @@ let trancher options votes graine =
 
 /// Les actions militantes du joueur pendant la révolution en cours.
 let actionsMilitantes p =
-    p.journal |> List.sumBy (function Milite(r, _, _) | Campagne(r, _) when r = p.revolution -> 1 | _ -> 0)
+    p.journal |> List.sumBy (function Milite(r, _, _, _) | Campagne(r, _, _) when r = p.revolution -> 1 | _ -> 0)
 
 /// Le temps qui reste pour militer pendant cette révolution.
 let tempsDeMilitantisme p = int C.militantismeParRevolution - actionsMilitantes p
 
 /// L'option pour laquelle le joueur a milité avant le vote de cette situation.
 let militePour p situation =
-    p.journal |> List.tryPick (function Milite(_, s, o) when s = situation -> Some o | _ -> None)
+    p.journal |> List.tryPick (function Milite(_, s, o, _) when s = situation -> Some o | _ -> None)
+
+/// Les habitants qui ont milité avec le joueur avant le vote de cette situation.
+let militeAvec p situation =
+    p.journal |> List.tryPick (function Milite(_, s, _, avec) when s = situation -> Some avec | _ -> None) |> Option.defaultValue []
 
 /// La cause d'une campagne des autres : une jauge tirée au sort, d'après la partie et la révolution.
 let causeDesAutres p (revolution: int) =
@@ -102,23 +106,49 @@ let causeDesAutres p (revolution: int) =
     let x, _ = tirer ((p.graineDepart * 7919L + int64 revolution * 104729L + 17L) % 2147483648L)
     js[min (js.Length - 1) (int (x * float js.Length))]
 
-/// Les campagnes menées, pour chaque cause : le nombre de révolutions de campagne, celles du joueur
-/// et celles qu'elles appellent chez les autres.
+/// Les campagnes menées, une par révolution : la cause et le nombre de militants (le joueur et ceux
+/// qui sont venus avec lui) ; chacune en appelle une autre, de même force, pour une cause tirée au sort.
 let campagnes p : (string * int) list =
-    let duJoueur = p.journal |> List.choose (function Campagne(r, j) -> Some(r, j) | _ -> None)
-    let desAutres = duJoueur |> List.map (fun (r, _) -> r, causeDesAutres p r)
-    duJoueur @ desAutres |> List.map snd |> List.countBy id |> List.sortBy fst
+    let duJoueur = p.journal |> List.choose (function Campagne(r, j, avec) -> Some(r, j, 1 + avec.Length) | _ -> None)
+    let desAutres = duJoueur |> List.map (fun (r, _, n) -> r, causeDesAutres p r, n)
+    duJoueur @ desAutres |> List.map (fun (_, j, n) -> j, n)
 
-/// La part des voisins convaincue par les campagnes pour chaque cause : chaque révolution de
-/// campagne, le militant visite `militantisme-cellules` cellules sur les `d - 1` voisines, et y
-/// convainc `militantisme-persuasion-campagne` des gens.
+/// La part des voisins convaincue par les campagnes pour chaque cause : à chaque campagne, chaque
+/// militant visite `militantisme-cellules` cellules sur les `d - 1` voisines, et y convainc
+/// `militantisme-persuasion-campagne` des gens.
 let convaincus p (d: int) =
-    let parRevolution = C.militantismePersuasionCampagne * min 1.0 (C.militantismeCellules / float (max 1 (d - 1)))
-    campagnes p |> List.map (fun (j, n) -> j, 1.0 - System.Math.Pow(1.0 - parRevolution, float n))
+    campagnes p
+    |> List.groupBy fst
+    |> List.map (fun (j, cs) ->
+        let resteNonConvaincu =
+            cs
+            |> List.fold
+                (fun reste (_, n) ->
+                    let visitees = min 1.0 (float n * C.militantismeCellules / float (max 1 (d - 1)))
+                    reste * (1.0 - C.militantismePersuasionCampagne * visitees))
+                1.0
+
+        j, 1.0 - resteNonConvaincu)
+    |> List.sortBy fst
 
 /// Ce qui compte pour un habitant de la cellule : ses attachements.
 let tientA (habitant: string) (jauge: string) =
     Jeu.attachements |> List.exists (fun a -> a.habitant = habitant && a.jauge = jauge)
+
+/// Ceux de ta cellule qui militent avec toi pour une option : ceux qui votent pour elle et te font
+/// confiance (proposition de l'assistant ; décision de l'auteur : on milite avec d'autres habitants).
+let compagnons (p: Partie) (s: Situation) (option: string) =
+    let effets = effetsDesOptions p s (List.head s.leviers)
+
+    Jeu.habitants
+    |> List.filter (fun h -> voteDe effets h.id = Some option && (p.reputation.TryFind h.id |> Option.defaultValue 0.0) >= 0.0)
+    |> List.map _.id
+
+/// Ceux de ta cellule qui mènent campagne avec toi : ceux qui tiennent à la cause et te font confiance.
+let compagnonsDeCampagne (p: Partie) (jauge: string) =
+    Jeu.habitants
+    |> List.filter (fun h -> tientA h.id jauge && (p.reputation.TryFind h.id |> Option.defaultValue 0.0) >= 0.0)
+    |> List.map _.id
 
 /// Ce que coûte de militer pour une option, dans ta cellule : ceux qui votent autrement t'en veulent,
 /// ceux qui s'abstiennent un peu (tu passes ton temps chez les autres).
@@ -166,7 +196,7 @@ let militer p situation (option: string) : Result<Partie, string> =
             Ok
                 { p with
                     reputation = ajouterReputation (coutDuMilitantisme p s option) p.reputation
-                    journal = Milite(p.revolution, situation, option) :: p.journal }
+                    journal = Milite(p.revolution, situation, option, compagnons p s option) :: p.journal }
 
 /// Mener campagne pour une cause pendant cette révolution.
 let menerCampagne p (jauge: string) : Result<Partie, string> =
@@ -177,7 +207,7 @@ let menerCampagne p (jauge: string) : Result<Partie, string> =
         Ok
             { p with
                 reputation = ajouterReputation (coutDeCampagne p jauge) p.reputation
-                journal = Campagne(p.revolution, jauge) :: p.journal }
+                journal = Campagne(p.revolution, jauge, compagnonsDeCampagne p jauge) :: p.journal }
 
 // ---------- Les autres cellules ----------
 
@@ -387,7 +417,8 @@ let voterAvec (fs: Forces) p (s: Situation) (levier: string) (choixDuJoueur: str
     let mutable basculees = 0
 
     let voisines n graine =
-        let visites = fs.cellules
+        // chaque militant, le joueur et ceux qui viennent avec lui, visite `cellules` voisines
+        let visites = fs.cellules * (1 + (militeAvec p s.id).Length)
 
         List.init n id
         |> List.fold
@@ -427,6 +458,7 @@ let voterAvec (fs: Forces) p (s: Situation) (levier: string) (choixDuJoueur: str
           joueur = choixDuJoueur
           etages = etages
           milite = ctx.milite
+          avec = (if ctx.milite.IsSome then militeAvec p s.id else [])
           voixGagnees = voixGagnees
           basculees = basculees
           decision = decision }

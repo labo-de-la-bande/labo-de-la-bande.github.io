@@ -40,10 +40,10 @@ type Entree =
     | Idee of revolution: int * situation: string * texte: string
     /// une réplique choisie dans une scène
     | Repondu of revolution: int * situation: string * replique: string
-    /// le joueur a milité chez les voisins pour une option, avant le vote
-    | Milite of revolution: int * situation: string * option: string
-    /// le joueur a mené campagne pour une cause pendant cette révolution
-    | Campagne of revolution: int * jauge: string
+    /// le joueur a milité chez les voisins pour une option, avant le vote, avec des habitants
+    | Milite of revolution: int * situation: string * option: string * avec: string list
+    /// le joueur a mené campagne pour une cause pendant cette révolution, avec des habitants
+    | Campagne of revolution: int * jauge: string * avec: string list
     /// le bilan d'une révolution qui s'achève
     | Revolu of revolution: int * score: float * scoreFrance: float * viable: bool * fidelite: float
 
@@ -78,6 +78,8 @@ type Vote =
       etages: Etage list
       /// l'option pour laquelle le joueur a milité chez les voisins, s'il l'a fait
       milite: string option
+      /// les habitants de la cellule qui ont milité avec lui
+      avec: string list
       /// les personnes que son militantisme a fait voter pour elle, dans les cellules visitées
       voixGagnees: int
       /// les cellules visitées dont le mandat a basculé grâce à lui

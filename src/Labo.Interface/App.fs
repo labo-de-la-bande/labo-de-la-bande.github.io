@@ -616,14 +616,16 @@ let blocMilitantisme (m: Modele) (s: Situation) (choix: Choix list) =
             | Some raison -> para "discret" [ texte $"Militer chez les voisines : {raison}." ]
             | None ->
                 let cout = Conseil.coutDuMilitantisme m.partie s ch.option |> List.map (fst >> nomHabitant)
-                let n = int Coefficients.militantismeCellules
+                let avec = Conseil.compagnons m.partie s ch.option |> List.map nomHabitant
+                let n = int Coefficients.militantismeCellules * (1 + avec.Length)
 
                 div
                     "militer"
                     [ para
                           "discret"
                           [ texte $"Avant le vote, tu peux militer dans {n} cellules voisines pour « {libelle ch.levier ch.option} » : faire voter ceux qui s’abstiennent, convaincre parfois ceux qui votent autrement. Ça prend ton temps de la révolution"
-                            texte (if cout.IsEmpty then "." else $", et {enumerer cout} t’en voudront un peu.") ]
+                            texte (if cout.IsEmpty then "." else $", et {enumerer cout} t’en voudront un peu.")
+                            texte (if avec.IsEmpty then " Personne de ta cellule ne viendra avec toi." else $" {enumerer avec} viendront avec toi (ceux qui votent pour elle et te font confiance).") ]
                       bouton "secondaire" (fun () -> envoyer (Militer(s.id, ch.option))) [ texte "Militer pour cette option" ] ]
     | _ -> Rien
 
@@ -880,7 +882,8 @@ let panneauVote (s: Situation) (v: Partie.Vote) =
                   para "discret" [ texte $"{nomConseil e} : {lib e.decision}, {pour} mandat(s) sur {tous.Length}." ])
           (match v.milite with
            | Some o ->
-               para "discret" [ texte $"Tu avais milité pour « {lib o} » : {v.voixGagnees} personne(s) ont voté pour elle grâce à toi, et {v.basculees} cellule(s) visitée(s) ont changé de mandat." ]
+               let avec = if v.avec.IsEmpty then "" else " avec " + enumerer (v.avec |> List.map nomHabitant)
+               para "discret" [ texte $"Tu avais milité{avec} pour « {lib o} » : {v.voixGagnees} personne(s) ont voté pour elle grâce à vous, et {v.basculees} cellule(s) visitée(s) ont changé de mandat." ]
            | None -> Rien)
           para "" [ el "strong" [] [ texte $"Décision : {lib v.decision}." ] ]
           labo "Chacun vote selon ce que l’option fait aux jauges qui comptent pour lui, et s’abstient si rien ne le touche ; à égalité, le sort tranche. Des règles proposées, à contester." ]
@@ -1144,7 +1147,7 @@ let panneauDecisions (m: Modele) =
 /// Mener campagne pour une cause, une révolution, chez les cellules voisines (Conseil.fs).
 let panneauCampagne (m: Modele) =
     let p = m.partie
-    let menees = Conseil.campagnes p |> List.filter (fun (j, _) -> p.journal |> List.exists (function Campagne(_, x) -> x = j | _ -> false))
+    let menees = p.journal |> List.choose (function Campagne(_, j, _) -> Some j | _ -> None) |> List.distinct |> List.map (fun j -> j, 0)
 
     if terminee p then
         Rien
@@ -1156,6 +1159,8 @@ let panneauCampagne (m: Modele) =
               para
                   "discret"
                   [ texte
+                        "Ceux de ta cellule qui tiennent à la cause et te font confiance viennent avec toi. "
+                    texte
                         $"Une révolution de campagne chez les cellules voisines convainc une part des gens rencontrés : la cause comptera pour eux quand ils voteront. D’autres font campagne aussi, pour d’autres causes. Ça prend ton temps de la révolution, et ceux de ta cellule qui n’y tiennent pas t’en voudront un peu." ]
               (if menees.IsEmpty then
                    Rien

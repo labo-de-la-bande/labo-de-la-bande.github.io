@@ -116,6 +116,11 @@ Règles proposées par l'assistant, à contester (`src/Labo.Jeu/Conseil.fs`, coe
   cellule pour ce qu'ils votent (`rs-france-benevole2024` : la part des bénévoles, presque la même à
   tout âge ; l'idée que les retraités militent plus ne tient plus) ; chaque campagne du joueur en
   appelle une autre, pour une cause tirée au sort ;
+- **avec d'autres habitants** (décision de l'auteur, 28 novembre : on milite avec d'autres
+  habitants de la cellule) : viennent ceux qui votent pour l'option et font confiance au joueur
+  (confiance positive ou nulle) ; pour une campagne, ceux qui tiennent à la cause et lui font
+  confiance (proposition de l'assistant). Chaque militant visite 3 voisines de plus. Les campagnes
+  des autres ont la même force que celle du joueur ;
 - **le temps** : une action militante par révolution (`militantisme-par-revolution`). Le nombre de
   décisions par révolution, lui, n'est pas limité (100), d'où ce budget à part ;
 - **la confiance** : militer pour une option coûte 0,5 de confiance auprès de chaque habitant de ta
@@ -126,15 +131,21 @@ Règles proposées par l'assistant, à contester (`src/Labo.Jeu/Conseil.fs`, coe
   est la réunion du jeu.
 
 **Ce que montre `labo conseil`** : en militant avant chacun des 20 votes qui montent au conseil, avec
-trois façons de jouer, le joueur gagne 1 à 3 voix et fait parfois basculer une cellule, mais **ne
-change jamais la décision** : 3 cellules sur 29 ne font pas un conseil. C'est ce que disent les
-chiffres sourcés ; le militantisme pèse quand un vote est serré, ou par les campagnes, à la longue
-(pas encore mesuré).
+trois façons de jouer, le joueur gagne 1 à 5 voix et fait parfois basculer jusqu'à 3 cellules, mais
+**ne change jamais la décision**, même avec d'autres habitants (jusqu'à 12 voisines visitées). Deux
+raisons de fond :
+
+- **quand le joueur vote à contre-courant de sa cellule, personne ne vient avec lui** : ce sont
+  justement les votes qu'il perd ;
+- **la plupart des leviers se décident au palier du pays** : même retourné en entier, le premier
+  conseil ne pèse qu'une voix sur `del` au palier du dessus, et ainsi jusqu'au sommet. Militer chez
+  les voisines ne peut changer que les décisions `entre-cellules`. Pour peser sur le pays, il
+  faudrait que le militantisme se propage (des militants qui en entraînent d'autres, un mouvement).
 
 À décider :
 
-- si un militant seul doit pouvoir changer un vote (plus de cellules visitées, militer avec
-  d'autres habitants de ta cellule, des militants qui en entraînent d'autres) ;
+- ~~si un militant seul doit pouvoir changer un vote~~ : décision de l'auteur, on milite avec
+  d'autres habitants (fait) ; reste à décider si le militantisme se propage au-delà des voisines ;
 - ce que valent les campagnes à la longue : elles ne s'effacent pas aujourd'hui, alors qu'une
   persuasion précoce s'efface avant le vote (`kalla-broockman2018`) ;
 - les campagnes des autres : une cause tirée au sort est une proposition, faute de mieux.

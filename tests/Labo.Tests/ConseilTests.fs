@@ -81,10 +81,26 @@ let tests =
               let sans = { certain with mobilisation = 0.0; persuasionVote = 0.0 }
               Expect.equal (Conseil.voterAvec sans p s "coord" "registre" |> Option.get).voixGagnees 0 "sans force, rien"
           }
+          test "on milite avec ceux de la cellule qui votent pareil et font confiance" {
+              let p0 = ok (nouvelle "vivre")
+              let s = situationDe["vivre.coord"]
+              let avec = Conseil.compagnons p0 s "registre"
+              let p = ok (Journal.jouer (Action.Militer("vivre.coord", "registre")) p0)
+              Expect.equal (Conseil.militeAvec p "vivre.coord") avec "au journal"
+              let effets = Conseil.effetsDesOptions p0 s "coord"
+              for h in avec do Expect.equal (Conseil.voteDe effets h) (Some "registre") $"{h} vote registre"
+              let v = Conseil.voter p s "coord" "registre" |> Option.get
+              Expect.equal v.avec avec "le vote le dit"
+              // pas de compagnon qui se méfie
+              let mefiants = { p0 with reputation = p0.reputation |> Map.map (fun _ _ -> -1.0) }
+              Expect.isEmpty (Conseil.compagnons mefiants s "registre") "qui se méfie ne vient pas"
+          }
           test "une campagne convainc une part des voisins, et en appelle une autre" {
               let p = ok (Journal.jouer (Action.MenerCampagne "egalite") (ok (nouvelle "vivre")))
               let cs = Conseil.campagnes p
-              Expect.equal (cs |> List.sumBy snd) 2 "la tienne et celle des autres"
+              Expect.equal cs.Length 2 "la tienne et celle des autres"
+              Expect.equal (snd cs[0]) (snd cs[1]) "de même force"
+              Expect.equal (snd cs[0]) (1 + (Conseil.compagnonsDeCampagne (ok (nouvelle "vivre")) "egalite").Length) "avec ceux qui tiennent à l'égalité"
               let q = Conseil.convaincus p 30 |> Map.ofList
               Expect.isGreaterThan q["egalite"] 0.0 "une part convaincue"
           } ]
