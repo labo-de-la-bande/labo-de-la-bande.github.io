@@ -84,6 +84,8 @@ type Vote =
       voixGagnees: int
       /// les cellules visitées dont le mandat a basculé grâce à lui
       basculees: int
+      /// les mouvements qui ont milité avant ce vote : la cause, l'option, la part des cellules visitées
+      mouvements: (string * string * float) list
       /// la décision finale
       decision: string }
 

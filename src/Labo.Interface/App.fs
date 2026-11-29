@@ -850,6 +850,10 @@ let panneauAttitudes (m: Modele) (s: Situation) option =
 
 /// Le vote d'une décision : ce que tu as voté, l'assemblée de la cellule, puis les conseils
 /// jusqu'à celui qui tranche (Conseil.fs).
+/// Une part, en mots : « moins de 0,1 % » plutôt que « 0,0 % ».
+let partDe (x: float) =
+    if x < 0.001 then "moins de 0,1 %" else $"{nombre (100.0 * x)} %%"
+
 let panneauVote (s: Situation) (v: Partie.Vote) =
     let lib o = libelleOptionDe s o
 
@@ -885,6 +889,10 @@ let panneauVote (s: Situation) (v: Partie.Vote) =
                let avec = if v.avec.IsEmpty then "" else " avec " + enumerer (v.avec |> List.map nomHabitant)
                para "discret" [ texte $"Tu avais milité{avec} pour « {lib o} » : {v.voixGagnees} personne(s) ont voté pour elle grâce à vous, et {v.basculees} cellule(s) visitée(s) ont changé de mandat." ]
            | None -> Rien)
+          yield!
+              v.mouvements
+              |> List.map (fun (j, o, q) ->
+                  para "discret" [ texte $"Le mouvement pour {libelleJauge j} a milité pour « {lib o} », dans {partDe q} des cellules." ])
           para "" [ el "strong" [] [ texte $"Décision : {lib v.decision}." ] ]
           labo "Chacun vote selon ce que l’option fait aux jauges qui comptent pour lui, et s’abstient si rien ne le touche ; à égalité, le sort tranche. Des règles proposées, à contester." ]
 
@@ -1147,6 +1155,7 @@ let panneauDecisions (m: Modele) =
 /// Mener campagne pour une cause, une révolution, chez les cellules voisines (Conseil.fs).
 let panneauCampagne (m: Modele) =
     let p = m.partie
+    let mouvements = Conseil.mouvements p
     let menees = p.journal |> List.choose (function Campagne(_, j, _) -> Some j | _ -> None) |> List.distinct |> List.map (fun j -> j, 0)
 
     if terminee p then
@@ -1166,6 +1175,16 @@ let panneauCampagne (m: Modele) =
                    Rien
                else
                    para "" [ texte ("Tes campagnes : " + (menees |> List.map (fun (j, _) -> libelleJauge j) |> String.concat ", ") + ".") ])
+              (if mouvements.IsEmpty then
+                   Rien
+               else
+                   div
+                       ""
+                       [ para "discret" [ texte "Une campagne fait naître un mouvement : chaque année, ceux qu’il a convaincus en convainquent d’autres, et une part des militants arrête. Aux votes, il milite pour l’option qui sert sa cause. Des règles proposées, à contester." ]
+                         yield!
+                             mouvements
+                             |> List.map (fun mv ->
+                                 para "" [ texte $"Le mouvement pour {libelleJauge mv.cause} : {int (round mv.militants)} militant(s), {partDe mv.convaincus} de la population convaincue, présent dans {partDe (Conseil.presenceDe p mv)} des cellules." ]) ])
               (if Conseil.tempsDeMilitantisme p <= 0 then
                    para "discret" [ texte "Tu as déjà milité pendant cette révolution." ]
                else

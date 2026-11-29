@@ -30,6 +30,46 @@ let rec jouerEnGardant st p acc =
         | Ok p2 -> jouerEnGardant st p2 acc
         | Error e -> Error(decrire e)
 
+/// Les mouvements : comment grandit celui qu'une campagne fait naître, et ce qu'il change aux votes
+/// quand il a quelques années (les campagnes sont placées avant le début de la partie : une mesure).
+let mouvements (st: Strategie) (decisions: (Partie * Labo.Data.Situation * Choix list) list) =
+    match decisions with
+    | [] -> ()
+    | (p0, _, _) :: _ ->
+        let avec = [ "a"; "b" ]
+        let cause = "egalite"
+        printfn "\n  Les mouvements (campagne pour « %s » avec %d habitants ; une autre campagne, de même force, pour une cause tirée au sort) :" cause (1 + avec.Length)
+
+        for (titre, campagnesDe) in [ "une seule campagne", (fun ans -> [ Campagne(-ans, cause, avec) ]); "une campagne chaque révolution", (fun ans -> [ for r in -ans .. 0 -> Campagne(r, cause, avec) ]) ] do
+            let ligne ans =
+                match Conseil.mouvements { p0 with journal = campagnesDe ans } |> List.tryFind (fun m -> m.cause = cause) with
+                | Some m -> $"{ans} an(s) : {m.militants:F0} militants, {100.0 * m.convaincus:F2} %% convaincus, {100.0 * Conseil.presenceDe p0 m:F2} %% des cellules visitées"
+                | None -> ""
+
+            printfn "    %s :" titre
+            for ans in [ 0; 1; 2; 5; 10; 20; 40; 75 ] do printfn "      %s" (ligne ans)
+
+        for ans in [ 5; 10; 20; 40 ] do
+            let mutable changees = 0
+            let mutable total = 0
+            let mutable details = []
+
+            for (p, s, c) in decisions do
+                match s.genre, c with
+                | Dilemme, [ ch ] when s.leviers.Length = 1 ->
+                    match Conseil.voter p s ch.levier ch.option, Conseil.voter { p with journal = Campagne(-ans, cause, avec) :: p.journal } s ch.levier ch.option with
+                    | Some v, Some vm ->
+                        total <- total + 1
+                        if v.decision <> vm.decision then
+                            changees <- changees + 1
+                            let pour = vm.mouvements |> List.map (fun (j, o, q) -> $"{j} pour {o} ({100.0 * q:F1} %%)") |> String.concat ", "
+                            details <- $"{s.titre} : {v.decision} → {vm.decision} [{pour}]" :: details
+                    | _ -> ()
+                | _ -> ()
+
+            printfn "    un mouvement né il y a %d ans change %d vote(s) sur %d" ans changees total
+            for d in List.rev details do printfn "      %s" d
+
 let executer (args: string list) =
     let noms = args |> List.filter (fun a -> not (a.StartsWith "--"))
     let sts = match noms with [] -> [ strategies |> List.find (fun s -> s.id = "fidelite") ] | ns -> strategies |> List.filter (fun s -> List.contains s.id ns)
@@ -91,5 +131,6 @@ let executer (args: string list) =
 
             printfn "  En tout : %d décision(s) sur %d où le vote aurait donné autre chose que le choix du joueur." differentes total
             printfn "  En militant avant chaque vote qui monte au conseil (%d) : %d vote(s) gagné(s) pour le choix du joueur, %d perdu(s)." militables gagnes perdus
+            if List.contains "--mouvements" args then mouvements st decisions
 
     0

@@ -103,4 +103,27 @@ let tests =
               Expect.equal (snd cs[0]) (1 + (Conseil.compagnonsDeCampagne (ok (nouvelle "vivre")) "egalite").Length) "avec ceux qui tiennent à l'égalité"
               let q = Conseil.convaincus p 30 |> Map.ofList
               Expect.isGreaterThan q["egalite"] 0.0 "une part convaincue"
+          }
+          // une campagne avant le début de la partie : un mouvement qui a déjà des années (une mesure)
+          test "une campagne fait naître un mouvement : il recrute, puis s'use quand il n'a plus personne à convaincre" {
+              let p = ok (nouvelle "vivre")
+              let mouvement ans = Conseil.mouvements { p with journal = [ Campagne(-ans, "egalite", []) ] } |> List.find (fun m -> m.cause = "egalite")
+              Expect.isGreaterThan (mouvement 0).militants 0.0 "des convaincus militent à leur tour"
+              Expect.isGreaterThan (mouvement 5).militants (mouvement 0).militants "il grandit"
+              Expect.isGreaterThan (mouvement 20).convaincus (mouvement 5).convaincus "la cause gagne du terrain"
+              Expect.isLessThan (mouvement 75).militants (mouvement 20).militants "des militants arrêtent"
+              Expect.isLessThanOrEqual (mouvement 75).convaincus 1.0 "pas plus que tout le monde"
+          }
+          test "aux votes, un mouvement milite pour l'option qui sert sa cause, partout dans le pays" {
+              let p0 = ok (nouvelle "vivre")
+              let s = situationDe["vivre.coord"]
+              let sans = Conseil.voter p0 s "coord" "registre" |> Option.get
+              Expect.isEmpty sans.mouvements "pas de campagne, pas de mouvement"
+              let p = { p0 with journal = Campagne(-10, "egalite", []) :: p0.journal }
+              let effets = Conseil.effetsDesOptions p s "coord"
+              let v = Conseil.voter p s "coord" "registre" |> Option.get
+
+              match Conseil.optionDeLaCause effets "egalite" with
+              | Some o -> Expect.exists v.mouvements (fun (j, o2, q) -> j = "egalite" && o2 = o && q > 0.0) "le mouvement pour l'égalité y milite"
+              | None -> Expect.isFalse (v.mouvements |> List.exists (fun (j, _, _) -> j = "egalite")) "aucune option ne sert mieux l'égalité"
           } ]

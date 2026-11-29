@@ -83,7 +83,9 @@ Règles proposées par l'assistant, à contester :
   trois nouveaux profils sont des propositions : le pouvoir d'achat d'abord pour les ouvriers et
   les employés (`lobsoco-cevipof-2025`), le climat rangé sous Ressources pour les cadres
   (`sdes-opinions-2025`, un rapprochement à contester) ; aucune enquête trouvée sur la sécurité par
-  catégorie. Avec le chemin le plus fidèle, le vote décide autrement trois fois sur 24.
+  catégorie. Avec le chemin le plus fidèle, le vote décide autrement trois fois sur 24 (cinq depuis le
+  29 novembre : les militants de chaque cellule tirent maintenant au sort le même nombre de fois
+  quoi qu'ils votent, pour que les mouvements se mesurent sans bruit ; les égalités se tirent autrement).
 - ~~Le conseil décide à la place du joueur~~ : fait (28 novembre). Premier effet visible : en
   suivant Labo partout, l'exil pour le meurtre de sang-froid (`secu.froid`) est battu au conseil des
   cellules voisines, qui vote « accepter le risque » ; la société ne garde plus l'exil par ce chemin.
@@ -121,6 +123,17 @@ Règles proposées par l'assistant, à contester (`src/Labo.Jeu/Conseil.fs`, coe
   (confiance positive ou nulle) ; pour une campagne, ceux qui tiennent à la cause et lui font
   confiance (proposition de l'assistant). Chaque militant visite 3 voisines de plus. Les campagnes
   des autres ont la même force que celle du joueur ;
+- **il se propage en mouvement** (décisions de l'auteur, 29 novembre : le militantisme se propage,
+  comme un mouvement ; des gens arrêtent ; aux votes, il milite pour sa cause). Règles proposées par
+  l'assistant : une campagne fait naître un mouvement pour sa cause (celle des autres aussi). Chaque
+  révolution, chaque militant rencontre les gens de 3 cellules (une cellule du modèle, le curseur
+  `cell`, 50 personnes) ; une personne sur dix qui n'a pas encore la cause l'adopte ; 24 % des
+  nouveaux convaincus militent à leur tour (`militantisme-engagement`) ; 35 % des militants arrêtent
+  chaque année (`militantisme-usure`, `cncs-volunteering2009` : 64,5 % des bénévoles américains le
+  sont encore l'année suivante, un rapprochement). Les convaincus le restent. Partout dans le pays,
+  chaque habitant tiré a la cause avec la part convaincue ; aux votes, le mouvement passe dans une
+  part des cellules (ses militants × 3 ÷ les cellules du pays) et y mobilise et convainc pour
+  l'option qui sert le mieux sa cause, comme le joueur ;
 - **le temps** : une action militante par révolution (`militantisme-par-revolution`). Le nombre de
   décisions par révolution, lui, n'est pas limité (100), d'où ce budget à part ;
 - **la confiance** : militer pour une option coûte 0,5 de confiance auprès de chaque habitant de ta
@@ -130,7 +143,17 @@ Règles proposées par l'assistant, à contester (`src/Labo.Jeu/Conseil.fs`, coe
   mandats. Le militantisme des autres joue partout, mais pas dans l'assemblée de ta cellule, qui
   est la réunion du jeu.
 
-**Ce que montre `labo conseil`** : en militant avant chacun des 20 votes qui montent au conseil, avec
+**Ce que montre `labo conseil fidelite --mouvements`** (29 novembre) : le mouvement grandit vite.
+Né d'une campagne à trois, il a 11 militants la première année, 15 000 après 5 ans, près de 3
+millions après 10 ans ; il passe alors dans toutes les cellules, et un quart du pays a la cause.
+Après 20 ans, les trois quarts ; puis il n'a plus personne à convaincre, ses militants arrêtent, et
+96 % du pays garde la cause. Mener campagne chaque année ne change presque rien : c'est la
+propagation qui compte. Un mouvement pour l'égalité né il y a 10 ans change **un vote sur 24** (le
+registre des besoins : « à la main » plutôt que l'IA) ; né il y a 20 ou 40 ans, **trois** (avec les
+dettes des ménages et le meurtre de sang-froid, par ceux qu'il a convaincus). Le militantisme pèse
+enfin sur le pays, mais à la longue.
+
+**Ce que montrait `labo conseil` avant la propagation** : en militant avant chacun des 20 votes qui montent au conseil, avec
 trois façons de jouer, le joueur gagne 1 à 5 voix et fait parfois basculer jusqu'à 3 cellules, mais
 **ne change jamais la décision**, même avec d'autres habitants (jusqu'à 12 voisines visitées). Deux
 raisons de fond :
@@ -145,7 +168,12 @@ raisons de fond :
 À décider :
 
 - ~~si un militant seul doit pouvoir changer un vote~~ : décision de l'auteur, on milite avec
-  d'autres habitants (fait) ; reste à décider si le militantisme se propage au-delà des voisines ;
+  d'autres habitants (fait) ; ~~s'il se propage~~ : oui, en mouvement (décision de l'auteur, fait) ;
+- **la croissance des mouvements est explosive** (proposition de l'assistant à revoir) : chaque
+  militant en amène 3,6 autres par an, avant l'usure, parce qu'il rencontre 150 personnes. Aucune
+  limite ne freine un mouvement avant qu'il ait convaincu presque tout le monde : ni des gens qui
+  ne se laissent jamais convaincre, ni des convictions qui s'effacent, ni des militants qui parlent
+  surtout à ceux qui pensent déjà comme eux. Les vrais mouvements plafonnent bien avant ;
 - ce que valent les campagnes à la longue : elles ne s'effacent pas aujourd'hui, alors qu'une
   persuasion précoce s'efface avant le vote (`kalla-broockman2018`) ;
 - les campagnes des autres : une cause tirée au sort est une proposition, faute de mieux.

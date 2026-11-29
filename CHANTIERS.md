@@ -1187,3 +1187,21 @@ l'est sous cette licence, avec le nom ou le pseudo de la personne qui l'a faite.
   confiance, d'autres militent aussi. Codé avec des chiffres sourcés : un militant seul gagne quelques
   voix mais ne change jamais une décision dans les parcours mesurés. Règles et questions ouvertes :
   [docs/conseil.md](docs/conseil.md).
+- **Militer avec d'autres habitants** (décision de l'auteur, 28 novembre) : fait ; toujours aucune
+  décision changée, parce que le premier conseil pèse peu au palier du pays.
+- **Le militantisme se propage en mouvement** (décisions de l'auteur, 29 novembre : un mouvement qui
+  recrute d'une révolution à l'autre, des militants qui arrêtent, et qui milite pour sa cause aux
+  votes). Codé : un mouvement né d'une campagne passe dans toutes les cellules en une dizaine
+  d'années, convainc presque tout le pays, et change alors un à trois votes sur 24. Sa croissance
+  explosive est une limite des règles proposées, à revoir : [docs/conseil.md](docs/conseil.md).
+
+## Argumenter avec les sources (idée de l'auteur, 29 novembre 2026)
+
+- **L'idée** : le joueur s'appuie sur les sources du jeu pour argumenter auprès des rôles (influer
+  sur leur jugement), pour sa réputation, et pour appuyer le militantisme.
+- **À décider** (rien n'est codé) : quelles sources on peut citer (celles d'une décision, d'un
+  lien, d'un coefficient) ; ce qu'une source change (le jugement d'un rôle, la confiance, la force
+  de persuasion d'une campagne) ; si le statut compte (une source « sourcé » pèse plus qu'une
+  hypothèse ou un « de mémoire ») ; ce qui se passe quand on cite à tort, ou une source que l'autre
+  conteste. Proposition de l'assistant, à contester : la persuasion des sources s'appuie sur des
+  études qui mesurent l'effet des faits sur les opinions, à trouver avant de coder.

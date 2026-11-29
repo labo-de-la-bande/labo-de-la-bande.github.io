@@ -466,6 +466,9 @@ let mutable militantismeEngagement = 0.24
 /// Confiance que perd le joueur auprès d'un habitant de sa cellule qui vote autrement que ce pour quoi il milite (la moitié auprès de qui s'abstient, ou n'a pas la cause à cœur) (Jugement, a-classer)
 let mutable militantismeConfiance = 0.5
 
+/// Part des militants d'un mouvement qui arrêtent à chaque révolution (aux États-Unis, 64,5 % des bénévoles d'une année le sont encore l'année suivante : un rapprochement, le bénévolat n'est pas le militantisme) (Hypothèse, a-classer)
+let mutable militantismeUsure = 0.35
+
 /// De quoi lire et écrire chaque valeur (labo sensibilite).
 let reglages : (string * (unit -> float) * (float -> unit)) list =
     [ "monnaie-ecart-depart", (fun () -> monnaieEcartDepart), (fun v -> monnaieEcartDepart <- v)
@@ -621,7 +624,8 @@ let reglages : (string * (unit -> float) * (float -> unit)) list =
       "militantisme-persuasion-campagne", (fun () -> militantismePersuasionCampagne), (fun v -> militantismePersuasionCampagne <- v)
       "militantisme-poids-cause", (fun () -> militantismePoidsCause), (fun v -> militantismePoidsCause <- v)
       "militantisme-engagement", (fun () -> militantismeEngagement), (fun v -> militantismeEngagement <- v)
-      "militantisme-confiance", (fun () -> militantismeConfiance), (fun v -> militantismeConfiance <- v) ]
+      "militantisme-confiance", (fun () -> militantismeConfiance), (fun v -> militantismeConfiance <- v)
+      "militantisme-usure", (fun () -> militantismeUsure), (fun v -> militantismeUsure <- v) ]
 
 let tous : Coefficient list =
     List.ofArray [|
@@ -1703,4 +1707,11 @@ let tous : Coefficient list =
         lentillePar = "assistant"
         sources = []
         raison = "Confiance que perd le joueur auprès d'un habitant de sa cellule qui vote autrement que ce pour quoi il milite (la moitié auprès de qui s'abstient, ou n'a pas la cause à cœur)" }
+      { id = "militantisme-usure"
+        valeur = 0.35
+        statut = Hypothèse
+        lentille = "a-classer"
+        lentillePar = "assistant"
+        sources = [ "cncs-volunteering2009" ]
+        raison = "Part des militants d'un mouvement qui arrêtent à chaque révolution (aux États-Unis, 64,5 % des bénévoles d'une année le sont encore l'année suivante : un rapprochement, le bénévolat n'est pas le militantisme)" }
     |]
